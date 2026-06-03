@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensor Data Logs - EcoTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=38">
+  <script src="./js/sidebar.js"></script>
+  <script src="./js/sidebar-loader.js?v=4"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/data-schemas.js"></script>
+  <script src="./js/data-logic.js"></script>
+
+</head>
+
+<body class="app-shell">
+  <div class="flex h-screen">
+    <!-- Sidebar will be injected here by sidebar-loader.js -->
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white border-b-[2px] border-[#10b981] px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
+        <h2 class="text-2xl font-bold text-[#18392B] flex items-center gap-2"><svg viewBox="0 0 24 24" width="24"
+            height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" class="text-[#10b981]">
+            <polyline points="3 12 7 8 11 10 15 6 19 9" />
+            <circle cx="7" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="11" cy="10" r="1.5" fill="currentColor" />
+            <circle cx="15" cy="6" r="1.5" fill="currentColor" />
+            <circle cx="19" cy="9" r="1.5" fill="currentColor" />
+            <rect x="2" y="16" width="3" height="6" />
+            <rect x="7" y="14" width="3" height="8" />
+            <rect x="12" y="12" width="3" height="10" />
+            <rect x="17" y="15" width="3" height="7" />
+          </svg>Sensor Data Logs</h2>
+      </header>
+
+      <!-- TAB NAVIGATION -->
+      <div class="bg-transparent px-6 py-4 flex gap-4 items-center">
+        <button
+          class="log-tab px-6 py-2 rounded-lg text-sm font-bold transition-colors bg-[#0b291d] text-white border-[2px] border-[#10b981] flex items-center gap-2"
+          data-period="daily">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>Daily
+        </button>
+        <button
+          class="log-tab px-6 py-2 rounded-lg text-sm font-bold transition-colors bg-white text-gray-700 border-[2px] border-[#10b981] hover:bg-gray-50 flex items-center gap-2"
+          data-period="weekly">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>Weekly
+        </button>
+        <button
+          class="log-tab px-6 py-2 rounded-lg text-sm font-bold transition-colors bg-white text-gray-700 border-[2px] border-[#10b981] hover:bg-gray-50 flex items-center gap-2"
+          data-period="monthly">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="9" cy="10" r="1" />
+            <circle cx="9" cy="16" r="1" />
+            <circle cx="15" cy="10" r="1" />
+            <circle cx="15" cy="16" r="1" />
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>Monthly
+        </button>
+
+        <!-- Filter by AC Sensor -->
+        <div class="ml-auto flex gap-3 items-center">
+          <label class="text-sm font-bold text-gray-700">Filter by Sensor:</label>
+          <select id="nodeFilter"
+            class="px-3 py-2 bg-white border-[2px] border-[#10b981] rounded-lg text-sm font-bold text-gray-700 focus:outline-none">
+            <option value="">All Sensors</option>
+          </select>
+          <button id="exportBtn"
+            class="px-4 py-2 bg-[#0b291d] text-white hover:bg-[#18392B] rounded text-sm font-semibold transition-colors flex items-center gap-2 group">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <g class="dl-arrow-anim">
+                <polyline points="8 17 12 21 16 17" />
+                <line x1="12" y1="12" x2="12" y2="21" />
+              </g>
+              <path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29" />
+            </svg>Export Pdf Report
+          </button>
+          
+          <button id="exportExcelBtn"
+            class="px-4 py-2 bg-[#10b981] text-white hover:bg-[#059669] rounded text-sm font-semibold transition-colors flex items-center gap-2 group">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="16" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>Export Excel Logs
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTENT AREA -->
+      <div class="flex-1 overflow-hidden flex flex-col gap-4 p-4">
+
+        <!-- STATISTICS SECTION -->
+        <div class="grid grid-cols-5 gap-3 mx-2">
+          <div class="bg-white border-[2px] border-[#10b981] rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+            <p class="text-gray-600 text-xs font-bold mb-2 flex items-center gap-1.5 uppercase tracking-wide"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>Total Records</p>
+            <p class="text-[#18392B] text-3xl font-black" id="totalRecords">0</p>
+          </div>
+          <div class="bg-white border-[2px] border-[#10b981] rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+            <p class="text-gray-600 text-xs font-bold mb-2 flex items-center gap-1.5 uppercase tracking-wide"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>Avg Temperature</p>
+            <p class="text-[#18392B] text-3xl font-black" id="avgTemp">--°C</p>
+          </div>
+          <div class="bg-white border-[2px] border-[#10b981] rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+            <p class="text-gray-600 text-xs font-bold mb-2 flex items-center gap-1.5 uppercase tracking-wide"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="text-[#10b981]"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Avg Airflow Pressure</p>
+            <p class="text-[#10b981] text-3xl font-black" id="avgPressure">--kPa</p>
+          </div>
+          <div class="bg-white border-[2px] border-[#10b981] rounded-2xl p-4 shadow-sm flex flex-col justify-between relative" id="energyCard">
+            <p class="text-gray-600 text-xs font-bold mb-1 flex items-center gap-1.5 uppercase tracking-wide"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-amber-500"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Energy Consumption</p>
+            <p class="text-[#18392B] text-2xl font-black leading-tight" id="energyConsumption">-- kWh</p>
+            <div class="flex gap-1 mt-1 mb-1">
+              <button class="algo-btn px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide border-[1.5px] transition-all duration-200 bg-[#0b291d] text-white border-[#10b981]" data-algo="rf" title="Random Forest Regression">RF</button>
+              <button class="algo-btn px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide border-[1.5px] transition-all duration-200 bg-white text-gray-500 border-gray-300 hover:border-[#10b981] hover:text-[#18392B]" data-algo="dt" title="Decision Tree Regression">DT</button>
+              <button class="algo-btn px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide border-[1.5px] transition-all duration-200 bg-white text-gray-500 border-gray-300 hover:border-[#10b981] hover:text-[#18392B]" data-algo="xgb" title="XGBoost Regression">XGB</button>
+            </div>
+            <div class="mt-1 pt-1 border-t border-gray-100 flex items-start gap-1 text-[10px] text-[#10b981] font-medium leading-tight">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-[1px] shrink-0 text-[#10b981]"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/></svg>
+              <span id="aiSuggestion" class="italic text-gray-600">Analyzing patterns...</span>
+            </div>
+          </div>
+          <div class="bg-white border-[2px] border-[#10b981] rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+            <p class="text-gray-600 text-xs font-bold mb-2 flex items-center gap-1.5 uppercase tracking-wide"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.12 18.88A10.97 10.97 0 0 1 2 12a10.97 10.97 0 0 1 3.12-6.88M18.88 5.12A10.97 10.97 0 0 1 22 12a10.97 10.97 0 0 1-3.12 6.88"></path><path d="M8.65 15.35A5.97 5.97 0 0 1 7 12a5.97 5.97 0 0 1 1.65-3.35M15.35 8.65A5.97 5.97 0 0 1 17 12a5.97 5.97 0 0 1-1.65 3.35"></path><circle cx="12" cy="12" r="2"></circle></svg>Online Sensors</p>
+            <p class="text-[#18392B] text-3xl font-black" id="onlineNodes"></p>
+          </div>
+        </div>
+
+        <!-- LOGS TABLE -->
+        <div class="flex-1 bg-white border-[2px] border-[#10b981] rounded-2xl overflow-hidden flex flex-col mx-2 mt-2 mb-2">
+          <div class="p-4 border-b-[2px] border-[#10b981] flex justify-between items-center bg-white">
+            <h3 class="text-lg font-bold text-[#18392B]" id="logsTitle">Daily Logs</h3>
+            <div class="flex items-center gap-2">
+              <label for="dateRangeSelect" class="text-sm font-bold text-gray-700 whitespace-nowrap">Date</label>
+              <select id="dateRangeSelect" class="px-3 py-2 bg-white border-[2px] border-[#10b981] rounded-lg text-sm font-bold text-gray-700 focus:outline-none min-w-[11rem]"></select>
+            </div>
+          </div>
+
+          <!-- TABLE HEADER -->
+          <div class="overflow-y-auto flex-1">
+            <table class="w-full">
+              <thead class="sticky top-0 bg-[#0b291d]">
+                <tr class="text-left text-xs font-bold text-white uppercase tracking-wider">
+                  <th class="px-6 py-4">Timestamp</th>
+                  <th class="px-6 py-4">Sensor Name</th>                  <th class="px-6 py-4">Building</th>
+                  <th class="px-6 py-4">Floor</th>                  <th class="px-6 py-4">Room</th>
+                  <th class="px-6 py-4 whitespace-nowrap">Attached Aircon Type</th>
+                  <th class="px-6 py-4 whitespace-nowrap">Aircon State</th>
+                  <th class="px-6 py-4">Temperature</th>
+                  <th class="px-6 py-4">Airflow Pressure</th>
+                  <th class="px-6 py-4">Battery</th>
+                  <th class="px-6 py-4">RSSI</th>
+                  <th class="px-6 py-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody" class="divide-y-[2px] divide-[#10b981]">
+                <!-- Logs will be inserted here -->
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- PAGINATION CONTROLS -->
+          <div class="p-4 border-t-[2px] border-[#10b981] flex justify-between items-center bg-white">
+            <span id="pageInfo" class="text-sm font-bold text-gray-600">Showing 0 of 0</span>
+            <div class="flex gap-2">
+              <button id="prevPageBtn" disabled class="px-4 py-2 bg-white border-[2px] border-[#10b981] rounded-lg text-sm font-bold text-[#18392B] hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Previous</button>
+              <button id="nextPageBtn" disabled class="px-4 py-2 bg-[#0b291d] border-[2px] border-[#10b981] rounded-lg text-sm font-bold text-white hover:bg-[#18392B] disabled:opacity-50 disabled:cursor-not-allowed transition-colors">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- NOTICE MODAL -->
+  <div id="noticeModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-50">
+    <div class="bg-slate-800 border border-cyan-500/50 rounded-lg shadow-xl max-w-md w-11/12">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 flex justify-between items-center">
+        <h3 class="text-xl font-bold text-white">📢 Notice</h3>
+        <button id="closeNoticeModal" class="text-white hover:text-gray-200 text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="px-6 py-4">
+        <p class="text-gray-300 mb-4">This is the notice modal. You can add important notifications and announcements
+          here.</p>
+        <ul class="list-disc list-inside text-gray-400 text-sm space-y-2">
+          <li>System maintenance scheduled for tomorrow</li>
+          <li>New telemetry features available</li>
+          <li>Please review your sensor configurations</li>
+        </ul>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-slate-700 px-6 py-4 flex justify-end gap-3">
+        <button id="closeNoticeBtn"
+          class="px-4 py-2 bg-slate-600 hover:bg-slate-500 rounded text-sm font-semibold transition-colors text-gray-200">
+          Close
+        </button>
+        <button
+          class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm font-semibold transition-colors text-white">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GLOBAL NOTIFICATION POPUP -->
+  <div id="globalNotificationDialog"
+    style="display: none; position: fixed; top: 0; left: 0; right: 0; background-color: rgba(7, 13, 26, 0.72); z-index: 9999; padding: 1rem; justify-content: center; align-items: flex-start;"
+    class="flex flex-col">
+    <div class="bg-slate-800 border border-cyan-500/50 rounded-lg p-6 w-full max-w-md shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"
+          class="text-red-500">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        <h3 class="text-xl font-bold text-cyan-400">New Notification!</h3>
+      </div>
+      <p id="globalNotificationMessage" class="text-gray-300 mb-6">A scheduled message has been triggered.</p>
+      <div class="flex gap-3">
+        <a href="Notification.html"
+          class="flex-1 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 rounded text-sm font-semibold transition-colors text-white text-center">
+          View Notifications
+        </a>
+        <button id="dismissNotificationBtn"
+          class="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition-colors">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.26.2/pocketbase.umd.js"></script>
+  <script src="./js/shared.js"></script>
+  <script src="./js/global-notifications.js"></script>
+  <script src="./js/sidebar.js"></script>
+  <script src="./js/logs.js"></script>
+</body>
+
+</html>
+
+
