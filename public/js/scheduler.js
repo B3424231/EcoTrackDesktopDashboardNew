@@ -44,8 +44,8 @@ function ensureTimePickerModal() {
   modal.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in duration-200';
   modal.style.display = 'none';
   modal.innerHTML = `
-    <div class="bg-gray-50 border-[3px] border-[#10b981] rounded-[1.5rem] p-7 w-full max-w-sm relative shadow-2xl">
-      <button id="timePickerCloseBtn" class="absolute top-6 right-6 text-gray-600 hover:text-gray-900 transition-colors">
+    <div class="bg-white dark:bg-[#0c1328] border-[3px] border-[#10b981] dark:border-[#10b981]/40 rounded-[1.5rem] p-7 w-full max-w-sm relative shadow-2xl">
+      <button id="timePickerCloseBtn" class="absolute top-6 right-6 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors border-0 bg-transparent cursor-pointer">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -54,30 +54,30 @@ function ensureTimePickerModal() {
       
       <div class="mb-6">
         <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-1">Custom Time</p>
-        <h3 id="timePickerTitle" class="text-2xl font-bold text-[#18392B]">Wake Time</h3>
-        <p id="timePickerPreview" class="text-sm font-semibold text-[#18392B] mt-1">06:00 AM</p>
+        <h3 id="timePickerTitle" class="text-2xl font-bold text-[#18392B] dark:text-cyan-400">Wake Time</h3>
+        <p id="timePickerPreview" class="text-sm font-semibold text-[#18392B] dark:text-gray-300 mt-1">06:00 AM</p>
       </div>
 
       <div class="grid grid-cols-3 gap-3 mb-8">
         <label class="flex flex-col">
           <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 pl-1">Hour</span>
-          <select id="timePickerHour" class="bg-white border-2 border-gray-200 focus:border-[#10b981] hover:border-gray-300 rounded-xl text-xl font-bold text-[#18392B] px-2 py-3 appearance-none outline-none cursor-pointer text-center transition-colors shadow-sm"></select>
+          <select id="timePickerHour" class="bg-white dark:bg-slate-950/40 border-2 border-gray-200 dark:border-white/10 focus:border-[#10b981] hover:border-gray-300 dark:hover:border-white/20 rounded-xl text-xl font-bold text-[#18392B] dark:text-gray-100 px-2 py-3 appearance-none outline-none cursor-pointer text-center transition-colors shadow-sm"></select>
         </label>
         <label class="flex flex-col">
           <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 pl-1">Minute</span>
-          <select id="timePickerMinute" class="bg-white border-2 border-gray-200 focus:border-[#10b981] hover:border-gray-300 rounded-xl text-xl font-bold text-[#18392B] px-2 py-3 appearance-none outline-none cursor-pointer text-center transition-colors shadow-sm"></select>
+          <select id="timePickerMinute" class="bg-white dark:bg-slate-950/40 border-2 border-gray-200 dark:border-white/10 focus:border-[#10b981] hover:border-gray-300 dark:hover:border-white/20 rounded-xl text-xl font-bold text-[#18392B] dark:text-gray-100 px-2 py-3 appearance-none outline-none cursor-pointer text-center transition-colors shadow-sm"></select>
         </label>
         <label class="flex flex-col">
           <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 pl-1">Period</span>
-          <select id="timePickerPeriod" class="bg-white border-2 border-gray-200 focus:border-[#10b981] hover:border-gray-300 rounded-xl text-xl font-bold text-[#18392B] px-2 py-3 appearance-none outline-none cursor-pointer text-center transition-colors shadow-sm"></select>
+          <select id="timePickerPeriod" class="bg-white dark:bg-slate-950/40 border-2 border-gray-200 dark:border-white/10 focus:border-[#10b981] hover:border-gray-300 dark:hover:border-white/20 rounded-xl text-xl font-bold text-[#18392B] dark:text-gray-100 px-2 py-3 appearance-none outline-none cursor-pointer text-center transition-colors shadow-sm"></select>
         </label>
       </div>
 
       <div class="flex gap-4">
-        <button id="timePickerCancelBtn" class="flex-1 bg-white border border-[#10b981] text-[#10b981] font-bold rounded-xl py-3 hover:bg-gray-50 transition-colors">
+        <button id="timePickerCancelBtn" class="flex-1 bg-white dark:bg-slate-900 border border-[#10b981] dark:border-[#10b981]/40 text-[#10b981] dark:text-emerald-400 font-bold rounded-xl py-3 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors border-0 cursor-pointer">
           Cancel
         </button>
-        <button id="timePickerSaveBtn" class="flex-1 bg-white border border-gray-200 text-[#18392B] font-bold rounded-xl py-3 shadow-md hover:shadow-lg transition-all">
+        <button id="timePickerSaveBtn" class="flex-1 bg-[#10b981] text-white hover:bg-emerald-400 font-bold rounded-xl py-3 shadow-md hover:shadow-lg transition-all border-0 cursor-pointer">
           Save Time
         </button>
       </div>
@@ -280,11 +280,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           <polyline points="9 22 9 12 15 12 15 22" />
         </svg>
-        <span class="font-bold text-[#18392B] text-sm">${building.name}</span>
+        <span class="font-bold text-[#18392B] dark:text-cyan-400 text-sm">${building.name}</span>
       `;
       
       const floorsContainer = document.createElement('div');
-      floorsContainer.className = 'bg-white border-x border-b border-gray-200 rounded-b p-2 flex flex-col gap-2';
+      floorsContainer.className = 'bg-white dark:bg-[#0c1328]/40 border-x border-b border-gray-200 dark:border-white/5 rounded-b p-2 flex flex-col gap-2';
       
       bHeader.addEventListener('click', () => {
         floorsContainer.style.display = floorsContainer.style.display === 'none' ? 'flex' : 'none';
@@ -295,12 +295,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       
       myFloors.forEach(floor => {
         const fDiv = document.createElement('div');
-        fDiv.className = 'border border-gray-100 rounded bg-gray-50';
+        fDiv.className = 'border border-gray-100 dark:border-white/5 rounded bg-gray-50 dark:bg-slate-900/60';
         
         const fHeader = document.createElement('div');
-        fHeader.className = 'flex items-center px-2 py-1 border-b border-gray-100 cursor-pointer hover:bg-gray-100';
+        fHeader.className = 'flex items-center px-2 py-1 border-b border-gray-100 dark:border-white/5 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800';
         fHeader.innerHTML = `
-          <span class="text-xs font-semibold text-gray-700 flex items-center gap-1">
+          <span class="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-1">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
                <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
                <line x1="4" y1="12" x2="20" y2="12" />
@@ -321,19 +321,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         myRooms.forEach(room => {
           const roomItem = document.createElement('div');
           const occupancy = room.nodeLimit > 0 ? Math.min((room.nodes.length / room.nodeLimit) * 100, 100) : 0;
-          roomItem.className = 'room-item bg-white border border-gray-200 p-2 rounded cursor-pointer relative hover:border-[#10b981] transition-colors';
+          roomItem.className = 'room-item bg-white dark:bg-slate-950/40 border border-gray-200 dark:border-white/10 p-2 rounded cursor-pointer relative hover:border-[#10b981] dark:hover:border-[#10b981]/60 transition-colors';
           roomItem.setAttribute('data-room', room.id);
           roomItem.innerHTML = `
-            <div class="flex items-center gap-2 mb-1">
+            <div class="flex items-start justify-between gap-2 mb-1">
               <div class="min-w-0 flex-1">
-                <p class="text-xs font-bold text-[#18392B] truncate">${room.name}</p>
+                <p class="text-xs font-bold text-[#18392B] dark:text-gray-200 truncate">${room.name}</p>
+                <p class="text-[10px] text-gray-500 dark:text-gray-400">${room.nodes.length}/${room.nodeLimit} nodes</p>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-[8px] uppercase tracking-wider text-gray-400">Nodes</p>
-                <p class="text-[10px] font-bold text-[#18392B]">${room.nodes.length}/${room.nodeLimit}</p>
+                <p class="text-[9px] font-semibold text-[#10b981]">${occupancy.toFixed(0)}%</p>
               </div>
             </div>
-            <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-1.5 w-full bg-gray-100 dark:bg-slate-900 rounded-full overflow-hidden">
               <div class="h-full bg-[#10b981] rounded-full" style="width: ${occupancy}%;"></div>
             </div>
           `;
@@ -380,16 +380,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 function selectRoom(roomId, room, allRooms) {
   // Remove previous selection
   document.querySelectorAll('.room-item').forEach(item => {
-    item.classList.remove('glass-surface-strong', 'border-[var(--glass-border-strong)]', 'shadow-[0_0_15px_rgba(87,227,255,0.3)]');
-    item.classList.add('glass-surface-soft');
+    item.classList.remove('border-[#18392B]', 'bg-green-50', 'shadow-md', 'dark:border-[#10b981]', 'dark:bg-emerald-950/20');
+    item.classList.add('border-gray-200', 'bg-white', 'dark:border-white/10', 'dark:bg-slate-950/40');
     item.setAttribute('aria-selected', 'false');
   });
 
   // Add selection to clicked room
   const roomElement = document.querySelector(`[data-room="${roomId}"]`);
   if (roomElement) {
-    roomElement.classList.remove('glass-surface-soft');
-    roomElement.classList.add('glass-surface-strong', 'shadow-[0_0_15px_rgba(87,227,255,0.3)]', 'border-[var(--glass-border-strong)]');
+    roomElement.classList.remove('border-gray-200', 'bg-white', 'dark:border-white/10', 'dark:bg-slate-950/40');
+    roomElement.classList.add('border-[#18392B]', 'bg-green-50', 'shadow-md', 'dark:border-[#10b981]', 'dark:bg-emerald-950/20');
     roomElement.setAttribute('aria-selected', 'true');
   }
 
@@ -408,8 +408,8 @@ function loadRoomNodes(nodes) {
 
   if (!nodes || nodes.length === 0) {
     schedulerTableBody.innerHTML = `
-      <tr class="text-center bg-white">
-        <td colspan="8" class="px-4 py-6 text-gray-500 font-medium">No nodes in this room</td>
+      <tr class="text-center bg-white dark:bg-[#0c1328]/40">
+        <td colspan="8" class="px-4 py-6 text-gray-500 dark:text-gray-400 font-medium">No nodes in this room</td>
       </tr>
     `;
     return;
@@ -439,7 +439,7 @@ function createTableRow(node) {
   const acType = node.aircon_type || 'Split Type (Inverter)';
   
   return `
-    <tr class="sched-table-row bg-white hover:bg-gray-50 transition-colors border-b border-gray-100">
+    <tr class="sched-table-row bg-white dark:bg-[#0c1328]/40 hover:bg-gray-50 dark:hover:bg-slate-900 transition-colors border-b border-gray-100 dark:border-white/5">
       <!-- AC SENSOR NAME -->
       <td class="px-6 py-4">
         <div class="flex items-center gap-3">
@@ -452,15 +452,15 @@ function createTableRow(node) {
             </svg>
           </div>
           <div>
-            <div class="font-bold text-[#18392B] text-sm">${node.name}</div>
-            <div class="text-xs text-gray-500 font-medium">${node.name.includes('SRV') ? 'Server Room Node' : 'Lab Room Node'}</div>
+            <div class="font-bold text-[#18392B] dark:text-cyan-400 text-sm">${node.name}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium">${node.name.includes('SRV') ? 'Server Room Node' : 'Lab Room Node'}</div>
           </div>
         </div>
       </td>
 
       <!-- AIRCON TYPE -->
       <td class="px-6 py-4">
-        <span class="font-bold text-[#18392B] text-sm whitespace-nowrap">${acType}</span>
+        <span class="font-bold text-[#18392B] dark:text-gray-200 text-sm whitespace-nowrap">${acType}</span>
       </td>
 
       <!-- TEMPERATURE -->
@@ -469,7 +469,7 @@ function createTableRow(node) {
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
           </svg>
-          <span class="font-bold text-[#18392B] text-sm">${temp.toFixed(1)} &deg;C</span>
+          <span class="font-bold text-[#18392B] dark:text-cyan-400 text-sm">${temp.toFixed(1)} &deg;C</span>
         </div>
       </td>
 
@@ -481,15 +481,15 @@ function createTableRow(node) {
             <path d="m12 12 4-4"></path>
             <path d="M12 16v.01"></path>
           </svg>
-          <span class="font-bold text-[#18392B] text-sm">${pressure.toFixed(1)} kPa</span>
+          <span class="font-bold text-[#18392B] dark:text-cyan-400 text-sm">${pressure.toFixed(1)} kPa</span>
         </div>
       </td>
 
       <!-- CURRENT STATE -->
       <td class="px-6 py-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full" style="background: rgba(16, 185, 129, 0.1);">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10b981]/10 dark:bg-emerald-950/20">
           <div class="w-2 h-2 rounded-full ${isOnline ? 'bg-[#10b981]' : 'bg-red-500'}"></div>
-          <span class="text-xs font-bold ${isOnline ? 'text-[#18392B]' : 'text-red-500'}">${isOnline ? 'Online' : 'Offline'}</span>
+          <span class="text-xs font-bold ${isOnline ? 'text-[#18392B] dark:text-emerald-400' : 'text-red-500 dark:text-rose-400'}">${isOnline ? 'Online' : 'Offline'}</span>
         </div>
       </td>
 
@@ -531,8 +531,8 @@ function createTableRow(node) {
 
       <!-- SEND INTERVAL -->
       <td class="px-6 py-4">
-        <div class="sched-interval-box flex items-center gap-1 border-[1px] border-[#10b981] rounded-[14px] bg-white shadow-sm hover:shadow-md transition-shadow">
-          <div class="text-[#334155] shrink-0">
+        <div class="sched-interval-box flex items-center gap-1 border-[1px] border-[#10b981] dark:border-[#10b981]/40 rounded-[14px] bg-white dark:bg-slate-900 shadow-sm hover:shadow-md transition-shadow">
+          <div class="text-[#334155] dark:text-gray-300 shrink-0">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
@@ -540,8 +540,8 @@ function createTableRow(node) {
           <div class="flex flex-col justify-center">
             <span class="text-[10px] font-bold text-gray-400 tracking-widest uppercase">EVERY</span>
             <div class="flex items-center gap-2">
-              <input type="number" id="interval-val-${node.id}" value="${node.intervalVal || 15}" min="1" class="w-8 text-lg font-bold text-[#18392B] bg-transparent border-b-2 border-gray-200 focus:border-[#10b981] focus:outline-none p-0 text-center transition-colors" data-node-id="${node.id}">
-              <select id="interval-unit-${node.id}" class="appearance-none border-[1.5px] border-[#10b981] rounded-lg px-2 py-0.5 text-sm font-bold text-[#18392B] bg-white cursor-pointer outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-shadow" style="padding-right: 1.5rem; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2318392B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.25rem center; background-size: 1em;" data-node-id="${node.id}">
+              <input type="number" id="interval-val-${node.id}" value="${node.intervalVal || 15}" min="1" class="w-8 text-lg font-bold text-[#18392B] dark:text-gray-100 bg-transparent border-b-2 border-gray-200 dark:border-white/10 focus:border-[#10b981] focus:outline-none p-0 text-center transition-colors" data-node-id="${node.id}">
+              <select id="interval-unit-${node.id}" class="appearance-none border-[1.5px] border-[#10b981] dark:border-[#10b981]/40 rounded-lg px-2 py-0.5 text-sm font-bold text-[#18392B] dark:text-cyan-400 bg-white dark:bg-slate-900 cursor-pointer outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-shadow" style="padding-right: 1.5rem; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2318392B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 0.25rem center; background-size: 1em;" data-node-id="${node.id}">
                 <option value="Seconds" ${node.intervalUnit === 'Seconds' ? 'selected' : ''}>SEC</option>
                 <option value="Minutes" ${!node.intervalUnit || node.intervalUnit === 'Minutes' ? 'selected' : ''}>MIN</option>
                 <option value="Hours" ${node.intervalUnit === 'Hours' ? 'selected' : ''}>HR</option>
@@ -553,7 +553,7 @@ function createTableRow(node) {
 
       <!-- ACTIONS (APPLY BUTTON) -->
       <td class="px-6 py-4">
-        <button data-node-id="${node.id}" class="apply-schedule-btn bg-[#18392B] hover:bg-[#10b981] hover:text-[#18392B] text-white px-4 py-2 rounded-lg font-bold transition-colors shadow-md border border-[#10b981]">
+        <button data-node-id="${node.id}" class="apply-schedule-btn bg-[#18392B] dark:bg-[#10b981] hover:bg-[#10b981] dark:hover:bg-[#059669] hover:text-[#18392B] dark:hover:text-white text-white px-4 py-2 rounded-lg font-bold transition-colors shadow-md border border-[#10b981] dark:border-[#10b981]/40 cursor-pointer">
           Apply
         </button>
       </td>

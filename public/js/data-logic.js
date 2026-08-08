@@ -141,6 +141,16 @@ const EcoTrackDataLayer = (() => {
     return _telemetry.map(t => ({ ...t }));
   }
 
+  function deleteTelemetryForNode(nodeId) {
+    _assertInit();
+    _telemetry = _telemetry.filter(t => t.node_id !== nodeId);
+    const idx = _nodes.findIndex(n => n.id === nodeId);
+    if (idx >= 0) {
+      _nodes.splice(idx, 1);
+    }
+    return { success: true };
+  }
+
   function ingestPacket(packet) {
     _assertInit();
     if (!packet || !packet.id) return { error: 'Packet must have an id field' };
@@ -218,7 +228,7 @@ const EcoTrackDataLayer = (() => {
     const th = (_config.ac_thresholds || { eco: 20, cool: 24, cold: 28 });
     if (temp < th.eco) return { dial: 'Off', description: 'Idle - No cooling needed', estimated_power: 0 };
     if (temp < th.cool) return { dial: 'Eco', description: 'Minimal cooling - Eco mode', estimated_power: 15 };
-    if (temp < th.cold) return { dial: 'Active Cooling', description: 'Standard cooling mode', estimated_power: 35 };
+    if (temp < th.cold) return { dial: 'Cool', description: 'Standard cooling mode', estimated_power: 35 };
     return { dial: 'Cold', description: 'Maximum cooling - High demand', estimated_power: 60 };
   }
 
@@ -302,9 +312,9 @@ const EcoTrackDataLayer = (() => {
           if (rule.condition === 'below') violated = telemetry.temperature < threshold;
         } else if (rule.type === 'battery') {
           const threshold = parseFloat(rule.value);
-          const batteryPercent = Math.round((telemetry.battery / 4.2) * 100);
-          if (rule.condition === 'below') violated = batteryPercent < threshold;
-          if (rule.condition === 'equals') violated = Math.abs(batteryPercent - threshold) <= 1;
+          const compareVal = threshold < 10 ? telemetry.battery : Math.round((telemetry.battery / 4.2) * 100);
+          if (rule.condition === 'below') violated = compareVal < threshold;
+          if (rule.condition === 'equals') violated = Math.abs(compareVal - threshold) <= 0.1;
         }
         if (violated) violations.push({ ruleId: rule.id, nodeId, message: rule.message, type: rule.type, severity: rule.type === 'battery' ? 'critical' : 'warning' });
       });
@@ -406,7 +416,7 @@ const EcoTrackDataLayer = (() => {
   return {
     initialize, createRoom, getRoom, getAllRooms, updateRoom, deleteRoom,
     addNodeToRoom, removeNodeFromRoom, clearRoomNodes,
-    getLatestTelemetryByNode, getTelemetryForNode, getAllTelemetry, ingestPacket, getHistorical,
+    getLatestTelemetryByNode, getTelemetryForNode, getAllTelemetry, deleteTelemetryForNode, ingestPacket, getHistorical,
     runDiagnostics, calculateEfficiency, estimateACDial, getPowerStats,
     createRule, updateRule, deleteRule, toggleRule, getAllRules, evaluateRules,
     applySchedule,

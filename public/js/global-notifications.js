@@ -13,26 +13,24 @@ async function updateGlobalNotificationBadge() {
       try {
         records = await pb.collection('notifications').getFullList({ sort: '-created' });
       } catch (e) {
-        if (typeof EcoTrackDataLayer?.getAllNotifications === 'function') {
-          records = EcoTrackDataLayer.getAllNotifications();
-        }
+        // PB not reachable
       }
-    } else if (typeof EcoTrackDataLayer?.getAllNotifications === 'function') {
-      records = EcoTrackDataLayer.getAllNotifications();
     }
     
     globalTriggeredCount = records.filter(notification => 
-      notification.triggered && !readState[notification.id || notification.id_internal || notification.pbId]
+      notification.triggered && !readState[String(notification.pbId || notification.id_internal || notification.id || '')]
     ).length;
     
-    // Update top nav bell badge
+    // Update sidebar bell badge
     const badge = document.getElementById('notificationBadge');
     if (badge) {
       if (globalTriggeredCount > 0) {
         badge.classList.remove('hidden');
+        badge.style.display = 'flex';
         badge.textContent = globalTriggeredCount;
       } else {
         badge.classList.add('hidden');
+        badge.style.display = '';
       }
     }
 

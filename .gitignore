@@ -39,3 +39,7 @@ out/
 # OS
 .DS_Store
 Thumbs.db
+
+# PocketBase
+pb_data/
+pocketbase.exe

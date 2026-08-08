@@ -1237,6 +1237,7 @@ class EnergyPredictionResource(Resource):
     """
     def post(self):
         data = request.get_json() or {}
+        print(f"[Backend Predict Request] {data}")
         model_type   = data.get('model', 'random_forest')
         avg_temp     = data.get('avg_temp')
         avg_pressure = data.get('avg_pressure')

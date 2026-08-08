@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sensor Scheduler - EcoTrack</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
   <link rel="stylesheet" href="./styles.css?v=38">
   <script src="./js/sidebar.js"></script>
   <script src="./js/sidebar-loader.js?v=4"></script>
@@ -15,15 +20,15 @@
 
 </head>
 
-<body class="app-shell">
+<body class="app-shell bg-gray-50 dark:bg-[#0a0f1d] transition-colors duration-200">
   <div class="flex h-screen">
     <!-- Sidebar will be injected here by sidebar-loader.js -->
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 flex flex-col overflow-hidden">
       <header
-        class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
-        <h2 class="text-2xl font-bold text-[#18392B] flex items-center gap-2"><svg viewBox="0 0 24 24" width="24"
+        class="bg-white dark:bg-[#0c1328] border-b border-gray-200 dark:border-white/5 px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
+        <h2 class="text-2xl font-bold text-[#18392B] dark:text-cyan-400 flex items-center gap-2"><svg viewBox="0 0 24 24" width="24"
             height="24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-[#10b981]">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
@@ -46,7 +51,7 @@
         </div>
 
         <!-- RIGHT PANEL: Schedule Table -->
-        <div class="flex-1 bg-white border-[2px] border-[#10b981] rounded-2xl shadow-sm p-4 flex flex-col overflow-hidden">
+        <div class="flex-1 bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-2xl shadow-sm p-4 flex flex-col overflow-hidden">
           <div class="flex justify-between items-center mb-4">
             <h3 id="tableTitle" class="text-lg font-bold text-cyan-400 flex items-center gap-2"><svg viewBox="0 0 24 24"
                 width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" class="text-cyan-400">
@@ -71,10 +76,10 @@
                   <th class="px-6 py-4 whitespace-nowrap rounded-tr-xl">Actions</th>
                 </tr>
               </thead>
-              <tbody id="schedulerTableBody" class="divide-y divide-gray-200 bg-white">
+              <tbody id="schedulerTableBody" class="divide-y divide-gray-200 dark:divide-white/5 bg-white dark:bg-transparent text-gray-800 dark:text-gray-200">
                 <!-- AC Sensors will be dynamically inserted here -->
-                <tr class="text-center bg-white">
-                  <td colspan="8" class="px-4 py-6 text-gray-500 font-medium">Select a room to view AC sensor schedules</td>
+                <tr class="text-center bg-white dark:bg-transparent">
+                  <td colspan="9" class="px-4 py-6 text-gray-500 dark:text-gray-400 font-medium">Select a room to view AC sensor schedules</td>
                 </tr>
               </tbody>
             </table>

@@ -92,6 +92,12 @@ assert('New node appears in latest', !!DL.getLatestTelemetryByNode()['node-99'])
 const badIngest = DL.ingestPacket({});
 assert('Packet without id rejected', !!badIngest.error);
 
+// Test deleteTelemetryForNode
+const deleteTelemRes = DL.deleteTelemetryForNode('node-99');
+assert('deleteTelemetryForNode succeeds', deleteTelemRes.success);
+assert('Deleted node telemetry is gone from latest', !DL.getLatestTelemetryByNode()['node-99']);
+assert('Deleted node history is empty', DL.getTelemetryForNode('node-99').length === 0);
+
 // ---- Diagnostics ----
 section('DIAGNOSTICS');
 const diag = DL.runDiagnostics();

@@ -440,7 +440,7 @@ const MockDataGenerator = (() => {
     return [
       // Happy path: already triggered notification
       {
-        pbId: 'nt_' + _generateId(),
+        pbId: 'nt_seed_001',
         id: 1716500001,
         id_internal: 1716500001,
         time: '09:00',
@@ -451,7 +451,7 @@ const MockDataGenerator = (() => {
       },
       // Happy path: scheduled for later today
       {
-        pbId: 'nt_' + _generateId(),
+        pbId: 'nt_seed_002',
         id: 1716500002,
         id_internal: 1716500002,
         time: '17:30',
@@ -462,7 +462,7 @@ const MockDataGenerator = (() => {
       },
       // Rule-generated violation notification
       {
-        pbId: 'nt_' + _generateId(),
+        pbId: 'nt_seed_003',
         id: 1716500003,
         id_internal: 1716500003,
         time: '14:22',
@@ -473,7 +473,7 @@ const MockDataGenerator = (() => {
       },
       // Edge case: yesterday's notification (already past)
       {
-        pbId: 'nt_' + _generateId(),
+        pbId: 'nt_seed_004',
         id: 1716500004,
         id_internal: 1716500004,
         time: '11:00',
@@ -484,7 +484,7 @@ const MockDataGenerator = (() => {
       },
       // Edge case: future notification (should NOT trigger)
       {
-        pbId: 'nt_' + _generateId(),
+        pbId: 'nt_seed_005',
         id: 1716500005,
         id_internal: 1716500005,
         time: '08:00',
@@ -495,7 +495,7 @@ const MockDataGenerator = (() => {
       },
       // Edge case: notification for empty room
       {
-        pbId: 'nt_' + _generateId(),
+        pbId: 'nt_seed_006',
         id: 1716500006,
         id_internal: 1716500006,
         time: '10:00',

@@ -156,21 +156,26 @@ async function loadRoomMap() {
       globalAirconMap[nodeIdStr] = node.aircon_type || 'Split Type (Inverter)';
 
       const installDate = node.created ? new Date(node.created) : new Date();
-      const formattedDate = `${installDate.getFullYear()}-${String(installDate.getMonth() + 1).padStart(2, '0')}-${String(installDate.getDate()).padStart(2, '0')}`;
+      const formattedDate = `${installDate.getFullYear()}-${String(installDate.getMonth() + 1).padStart(2, '0')}-${String(installDate.getDate()).padStart(2, '0')} ${String(installDate.getHours()).padStart(2, '0')}:${String(installDate.getMinutes()).padStart(2, '0')}:${String(installDate.getSeconds()).padStart(2, '0')}`;
       globalInstallDateMap[node.id] = formattedDate;
       globalInstallDateMap[nodeIdStr] = formattedDate;
 
+      const details = (node.room_id && roomDetailsById[node.room_id])
+        ? roomDetailsById[node.room_id]
+        : { roomName: 'Unassigned', floorName: 'Unassigned', buildingName: 'Unassigned' };
+      locationMap[node.id] = details;
+      if (node.name) locationMap[node.name] = details;
+
       if (node.room_id) {
         roomMap[node.id] = node.room_id;
-        const details = roomDetailsById[node.room_id] || { roomName: 'Unknown', floorName: 'Unknown', buildingName: 'Unknown' };
-        locationMap[node.id] = details;
-        if (node.name) locationMap[node.name] = details;
-        if (nodeFilter) {
-          const option = document.createElement('option');
-          option.value = node.id;
-          option.textContent = node.name;
-          nodeFilter.appendChild(option);
-        }
+        if (node.name) roomMap[node.name] = node.room_id;
+      }
+
+      if (nodeFilter) {
+        const option = document.createElement('option');
+        option.value = node.id;
+        option.textContent = node.name || node.id;
+        nodeFilter.appendChild(option);
       }
     });
   } catch(e) {
@@ -180,7 +185,9 @@ async function loadRoomMap() {
 
 // Get room name for a node
 function getRoomForNode(nodeId) {
-  return roomMap[nodeId] || 'Unknown';
+  const loc = locationMap[nodeId];
+  if (loc && loc.roomName) return loc.roomName;
+  return roomMap[nodeId] || 'Unassigned';
 }
 
 // Generate mobile-style signal icon based on RSSI percentage
@@ -217,11 +224,11 @@ function setupEventListeners() {
       const button = e.currentTarget;
 
       document.querySelectorAll('.log-tab').forEach(b => {
-        b.classList.remove('bg-[#0b291d]', 'text-white');
-        b.classList.add('bg-white', 'text-gray-700');
+        b.classList.remove('bg-[#0b291d]', 'dark:bg-[#10b981]', 'text-white');
+        b.classList.add('bg-white', 'dark:bg-slate-900', 'text-gray-700', 'dark:text-gray-200');
       });
-      button.classList.add('bg-[#0b291d]', 'text-white');
-      button.classList.remove('bg-white', 'text-gray-700');
+      button.classList.add('bg-[#0b291d]', 'dark:bg-[#10b981]', 'text-white');
+      button.classList.remove('bg-white', 'dark:bg-slate-900', 'text-gray-700', 'dark:text-gray-200');
       
       currentPeriod = button.dataset.period;
       selectedDateKey = getDefaultDateKey();
@@ -247,9 +254,68 @@ function setupEventListeners() {
     render();
   });
 
+  let downloadProgressInterval = null;
+
+  function showDownloadModal(type, actualDownloadFn) {
+    const modal = document.getElementById('downloadModal');
+    const title = document.getElementById('downloadModalTitle');
+    const subtitle = document.getElementById('downloadModalSubtitle');
+    const progressBar = document.getElementById('downloadProgressBar');
+    const percentText = document.getElementById('downloadProgressPercent');
+    
+    if (!modal || !title || !subtitle || !progressBar) return;
+    
+    if (type === 'pdf') {
+      title.textContent = 'Generating PDF';
+      subtitle.textContent = 'Creating your monitoring report...';
+    } else {
+      title.textContent = 'Generating Excel';
+      subtitle.textContent = 'Building spreadsheet logs...';
+    }
+    
+    progressBar.style.width = '0%';
+    if (percentText) percentText.textContent = '0%';
+    modal.style.display = 'flex';
+    
+    let progress = 0;
+    clearInterval(downloadProgressInterval);
+    
+    downloadProgressInterval = setInterval(() => {
+      progress += Math.floor(Math.random() * 12) + 5;
+      if (progress >= 100) {
+        progress = 100;
+        progressBar.style.width = '100%';
+        if (percentText) percentText.textContent = '100%';
+        clearInterval(downloadProgressInterval);
+        
+        setTimeout(() => {
+          modal.style.display = 'none';
+          actualDownloadFn();
+        }, 400);
+      } else {
+        progressBar.style.width = `${progress}%`;
+        if (percentText) percentText.textContent = `${progress}%`;
+      }
+    }, 120);
+  }
+
   // Export button
-  document.getElementById('exportBtn').addEventListener('click', exportLogs);
-  document.getElementById('exportExcelBtn').addEventListener('click', exportExcelLogs);
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    showDownloadModal('pdf', exportLogs);
+  });
+
+  document.getElementById('exportExcelBtn').addEventListener('click', () => {
+    showDownloadModal('excel', exportExcelLogs);
+  });
+
+  const cancelDownloadBtn = document.getElementById('cancelDownloadBtn');
+  if (cancelDownloadBtn) {
+    cancelDownloadBtn.addEventListener('click', () => {
+      clearInterval(downloadProgressInterval);
+      const modal = document.getElementById('downloadModal');
+      if (modal) modal.style.display = 'none';
+    });
+  }
 
   // Algorithm selector buttons
   document.querySelectorAll('.algo-btn').forEach(btn => {
@@ -258,11 +324,11 @@ function setupEventListeners() {
       selectedAlgorithm = algo;
       // Update button styles
       document.querySelectorAll('.algo-btn').forEach(b => {
-        b.classList.remove('bg-[#0b291d]', 'text-white', 'border-[#10b981]');
-        b.classList.add('bg-white', 'text-gray-500', 'border-gray-300');
+        b.classList.remove('bg-[#0b291d]', 'text-white', 'border-[#10b981]', 'dark:bg-[#10b981]', 'dark:text-white', 'dark:border-[#10b981]/40');
+        b.classList.add('bg-white', 'text-gray-500', 'border-gray-300', 'dark:bg-slate-900', 'dark:text-gray-400', 'dark:border-white/10');
       });
-      e.currentTarget.classList.remove('bg-white', 'text-gray-500', 'border-gray-300');
-      e.currentTarget.classList.add('bg-[#0b291d]', 'text-white', 'border-[#10b981]');
+      e.currentTarget.classList.remove('bg-white', 'text-gray-500', 'border-gray-300', 'dark:bg-slate-900', 'dark:text-gray-400', 'dark:border-white/10');
+      e.currentTarget.classList.add('bg-[#0b291d]', 'text-white', 'border-[#10b981]', 'dark:bg-[#10b981]', 'dark:text-white', 'dark:border-[#10b981]/40');
       // Re-run prediction
       render();
     });
@@ -308,6 +374,23 @@ async function fetchLogsFromDB() {
       rssi: r.rssi,
       status: r.status || 'online'
     }));
+
+    // Ensure all logged nodes have sensorNameMap, locationMap, and dropdown filter options
+    const nodeFilter = document.getElementById('nodeFilter');
+    nodeDataLogs.forEach(log => {
+      if (!sensorNameMap[log.nodeId]) {
+        sensorNameMap[log.nodeId] = log.nodeId;
+      }
+      if (!locationMap[log.nodeId]) {
+        locationMap[log.nodeId] = { roomName: 'Unassigned', floorName: 'Unassigned', buildingName: 'Unassigned' };
+      }
+      if (nodeFilter && !nodeFilter.querySelector(`option[value="${CSS.escape(log.nodeId)}"]`)) {
+        const option = document.createElement('option');
+        option.value = log.nodeId;
+        option.textContent = sensorNameMap[log.nodeId] || log.nodeId;
+        nodeFilter.appendChild(option);
+      }
+    });
   } catch(e) {
     console.error('PocketBase load error (telemetry):', e);
   }
@@ -318,9 +401,7 @@ function getFilteredLogs() {
   const activeDateKey = selectedDateKey || getDefaultDateKey();
   let filtered = nodeDataLogs;
   
-  // Filter out logs for nodes that don't belong to any room
-  filtered = filtered.filter(log => getRoomForNode(log.nodeId) !== 'Unknown');
-  
+  // Include all telemetry logs (do not filter out unassigned nodes)
   filtered = filtered.filter(log => getPeriodDateKey(log.timestamp, currentPeriod) === activeDateKey);
   
   // Filter by AC Sensor
@@ -351,16 +432,14 @@ function calculateStats() {
   const avgTemp = (temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1);
   const avgPressure = (pressures.reduce((a, b) => a + b, 0) / pressures.length).toFixed(1);
   
-  // Count online nodes that are assigned to a room
+  // Count online nodes
   const activeNodes = new Set();
   const onlineActiveNodes = new Set();
   
   filtered.forEach(l => {
-    if (getRoomForNode(l.nodeId) !== 'Unknown') {
-      activeNodes.add(l.nodeId);
-      if (l.status === 'online') {
-        onlineActiveNodes.add(l.nodeId);
-      }
+    activeNodes.add(l.nodeId);
+    if (l.status === 'online') {
+      onlineActiveNodes.add(l.nodeId);
     }
   });
   
@@ -375,6 +454,7 @@ function calculateStats() {
 // ─── ENERGY CONSUMPTION PREDICTION (via Flask + .pkl models) ──────────
 
 const BACKEND_URL = 'http://127.0.0.1:5000';
+const DAVAO_LIGHT_RATE = 10.35; // ₱ per kWh (Davao Light May 2026 residential rate)
 
 const ALGO_TO_MODEL = {
   rf:  'random_forest',
@@ -406,12 +486,16 @@ function getAcStateFeatures(filteredLogs) {
 
   const total = onCount + offCount || 1;
   
-  // Calculate standard time span in hours, default to 24 if we can't determine it
-  let hoursUsed = 24;
+  // Period-based minimum hours (realistic AC runtime assumptions)
+  const periodMinHours = { daily: 8, weekly: 56, monthly: 240 };
+  const minHours = periodMinHours[currentPeriod] || 8;
+  
+  // Calculate actual time span in hours
+  let hoursUsed = minHours;
   if (minTime !== Infinity && maxTime !== -Infinity) {
-    hoursUsed = (maxTime - minTime) / (1000 * 60 * 60);
-    // If only one record, or records very close together assume at least 1 minute
-    if (hoursUsed === 0) hoursUsed = 1 / 60;
+    const actualHours = (maxTime - minTime) / (1000 * 60 * 60);
+    // Use the larger of actual span or period-based minimum
+    hoursUsed = Math.max(actualHours, minHours);
   }
 
   return { acOnRatio: onCount / total, hoursUsed };
@@ -476,6 +560,18 @@ async function predictEnergyConsumption(stats, filteredLogs) {
     }
 
     el.textContent = `${totalKwh.toFixed(1)} kWh`;
+
+    // ── Estimated Bill Calculation (₱) ──
+    // Bill = ML predicted kWh for the current period × Davao Light rate
+    const estBill = totalKwh * DAVAO_LIGHT_RATE;
+    const fmt = (v) => '₱' + v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const billEl = document.getElementById('estBillValue');
+    const periodEl = document.getElementById('estBillPeriod');
+    if (billEl) billEl.textContent = fmt(estBill);
+    if (periodEl) {
+      const periodLabels = { daily: 'Daily Estimate', weekly: 'Weekly Estimate', monthly: 'Monthly Estimate' };
+      periodEl.textContent = periodLabels[currentPeriod] || 'Estimate';
+    }
     
     // Update AI Suggestion based on model prediction
     const suggestionEl = document.getElementById('aiSuggestion');
@@ -546,10 +642,8 @@ function render() {
   document.getElementById('avgTemp').textContent = stats.avgTemp === '--' ? '--°C' : `${stats.avgTemp}°C`;
   document.getElementById('avgPressure').textContent = stats.avgPressure === '--' ? '--kPa' : `${stats.avgPressure}kPa`;
   
-  // Predict energy consumption
+  // Predict energy consumption (also updates estimated bill card)
   predictEnergyConsumption(stats, filtered);
-  
-  document.getElementById('onlineNodes').textContent = stats.onlineNodes;
   
   // Render table rows
   const tbody = document.getElementById('logsTableBody');
@@ -590,7 +684,7 @@ function render() {
   
   paginatedLogs.forEach(log => {
     const row = document.createElement('tr');
-    row.className = 'hover:bg-gray-50 transition-colors text-sm text-gray-700 font-medium';
+    row.className = 'hover:bg-gray-50 dark:hover:bg-slate-900 transition-colors text-sm text-gray-700 dark:text-gray-300 font-medium';
     
     const timestampStr = log.timestamp.toLocaleString('en-US', {
       month: '2-digit',
@@ -616,7 +710,7 @@ function render() {
     
     const isOnline = String(log.status).toLowerCase() === 'online';
     const statusText = isOnline ? 'Online' : 'Offline';
-    const statusClass = isOnline ? 'text-green-600 font-bold' : 'text-red-500 font-bold';
+    const statusClass = isOnline ? 'text-green-600 dark:text-emerald-400 font-bold' : 'text-red-500 dark:text-rose-400 font-bold';
     
     if (!isOnline) {
       acState = 'OFF';
@@ -632,16 +726,16 @@ function render() {
     
     row.innerHTML = `
       <td class="px-6 py-4">${timestampStr}</td>
-      <td class="px-6 py-4 font-bold text-[#18392B]">${sensorName}</td>
-      <td class="px-6 py-4 font-bold text-[#10b981]">${buildingName}</td>
-      <td class="px-6 py-4 font-bold text-[#10b981]">${floorName}</td>
-      <td class="px-6 py-4 font-bold text-[#10b981]">${roomName}</td>
-      <td class="px-6 py-4 font-bold text-[#18392B] whitespace-nowrap">${acType}</td>
-      <td class="px-6 py-4 font-bold text-[#10b981] whitespace-nowrap">${acState}</td>
+      <td class="px-6 py-4 font-bold text-[#18392B] dark:text-cyan-400">${sensorName}</td>
+      <td class="px-6 py-4 font-bold text-[#10b981] dark:text-emerald-400">${buildingName}</td>
+      <td class="px-6 py-4 font-bold text-[#10b981] dark:text-emerald-400">${floorName}</td>
+      <td class="px-6 py-4 font-bold text-[#10b981] dark:text-emerald-400">${roomName}</td>
+      <td class="px-6 py-4 font-bold text-[#18392B] dark:text-cyan-400 whitespace-nowrap">${acType}</td>
+      <td class="px-6 py-4 font-bold text-[#10b981] dark:text-emerald-400 whitespace-nowrap">${acState}</td>
       <td class="px-6 py-4">${temperature.toFixed(1)}°C</td>
       <td class="px-6 py-4">${(Number(log.pressure) || 0).toFixed(1)}kPa</td>
       <td class="px-6 py-4">
-        <span class="font-bold text-[#18392B]">${batteryPercent.toFixed(0)}%</span>
+        <span class="font-bold text-[#18392B] dark:text-cyan-400">${batteryPercent.toFixed(0)}%</span>
       </td>
       <td class="px-6 py-4">
         ${getSignalIcon(rssiPercent)}
@@ -703,7 +797,13 @@ async function exportExcelLogs() {
   const energyValueEl = document.getElementById('energyConsumption');
   const energyValue = energyValueEl ? energyValueEl.textContent.trim() : 'N/A';
 
-  const summaryHeaders = ['TOTAL RECORDS', 'AVG TEMPERATURE', 'AVG AIRFLOW PRESSURE', 'PREDICTED ENERGY', 'ONLINE SENSORS'];
+  // Calculate estimated bill for Excel export (matches selected period)
+  const energyKwh = parseFloat(energyValue) || 0;
+  const excelEstBill = energyKwh * DAVAO_LIGHT_RATE;
+  const fmtPeso = (v) => '₱' + v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const excelPeriodLabel = currentPeriod.charAt(0).toUpperCase() + currentPeriod.slice(1);
+
+  const summaryHeaders = ['TOTAL RECORDS', 'AVG TEMPERATURE', 'AVG AIRFLOW PRESSURE', 'PREDICTED ENERGY', `EST. BILL ${excelPeriodLabel.toUpperCase()} (₱)`];
   const summaryRowHeaders = sheet.getRow(5);
   summaryRowHeaders.values = summaryHeaders;
   
@@ -724,7 +824,7 @@ async function exportExcelLogs() {
     stats.avgTemp !== '--' ? `${stats.avgTemp} °C` : '--',
     stats.avgPressure !== '--' ? `${stats.avgPressure} kPa` : '--',
     energyValue,
-    stats.onlineNodes
+    fmtPeso(excelEstBill)
   ];
   const summaryRowValues = sheet.getRow(6);
   summaryRowValues.values = summaryValues;
@@ -884,21 +984,24 @@ async function exportLogs() {
                room: loc.roomName, type: acType, ac, temp, pres, batP, rssiP, status };
     };
 
-    // ── HELPER: Add header & footer on EVERY page ─────────────────────
+    // ── HELPER: Add header & footer on EVERY page (skipping Cover Page) ─────────────────────
     function addHeaderFooter() {
       const totalPages = doc.internal.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
+        if (i === 1) continue; // Skip cover page
         doc.setPage(i);
         // Header
         doc.setDrawColor(...ACCENT);
-        doc.setLineWidth(0.7);
+        doc.setLineWidth(0.5);
         doc.line(MARGIN, 10, pageW - MARGIN, 10);
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(...DARK_TEXT);
+        doc.setTextColor(100, 116, 139); // Slate-500
         doc.text('EcoTrack Sensor Log Monitoring Report', MARGIN, 8);
         doc.text(generatedStr, pageW - MARGIN, 8, { align: 'right' });
         // Footer
+        doc.setDrawColor(229, 231, 235);
+        doc.setLineWidth(0.3);
         doc.line(MARGIN, pageH - 10, pageW - MARGIN, pageH - 10);
         doc.text('Generated by EcoTrack Monitoring System', MARGIN, pageH - 6);
         doc.text(`Page ${i} of ${totalPages}`, pageW - MARGIN, pageH - 6, { align: 'right' });
@@ -918,24 +1021,32 @@ async function exportLogs() {
     }
 
     // ── HELPER: Draw KPI card ─────────────────────────────────────────
-    function drawKpiCard(x, y, w, h, label, value, topColor) {
-      doc.setFillColor(...WHITE);
-      doc.roundedRect(x, y, w, h, 2, 2, 'F');
-      doc.setDrawColor(220, 220, 220);
-      doc.roundedRect(x, y, w, h, 2, 2, 'S');
-      // colored top bar
-      doc.setFillColor(...topColor);
-      doc.rect(x, y, w, 3, 'F');
-      // value
-      doc.setFontSize(16);
+    function drawKpiCard(x, y, w, h, label, value, indicatorColor) {
+      // White background card
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(x, y, w, h, 3, 3, 'F');
+      
+      // Light grey border
+      doc.setDrawColor(229, 231, 235); // Gray-200
+      doc.setLineWidth(0.3);
+      doc.roundedRect(x, y, w, h, 3, 3, 'S');
+      
+      // Left vertical accent strip
+      doc.setFillColor(...indicatorColor);
+      doc.rect(x + 0.5, y + 3, 2.5, h - 6, 'F'); 
+      
+      // Value (bold, dark, left-aligned)
+      doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(...DARK_TEXT);
-      doc.text(String(value), x + w / 2, y + 16, { align: 'center' });
-      // label
+      doc.setTextColor(17, 24, 39); // Slate-900
+      doc.text(String(value), x + 7, y + 13);
+      
+      // Label (small, grey, left-aligned, wrapped)
       doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(120, 120, 120);
-      doc.text(label, x + w / 2, y + 23, { align: 'center' });
+      doc.setTextColor(107, 114, 128); // Gray-500
+      const splitLabel = doc.splitTextToSize(label, w - 11);
+      doc.text(splitLabel, x + 7, y + 20);
     }
 
     // ── HELPER: Section title ─────────────────────────────────────────
@@ -1012,48 +1123,80 @@ async function exportLogs() {
     const avgRssi = rssis.length ? (rssis.reduce((a, b) => a + b, 0) / rssis.length) : 0;
 
     // ══════════════════════════════════════════════════════════════════
-    // PAGE 1 — COVER PAGE
+    // PAGE 1 — COVER PAGE (Modern Split-Panel Corporate Design)
     // ══════════════════════════════════════════════════════════════════
-    // Green accent band at top
+    // Left Sidebar Panel
     doc.setFillColor(...DARK_GREEN);
-    doc.rect(0, 0, pageW, 4, 'F');
+    doc.rect(0, 0, 95, pageH, 'F');
     doc.setFillColor(...ACCENT);
-    doc.rect(0, 4, pageW, 2, 'F');
+    doc.rect(0, pageH - 8, 95, 8, 'F');
 
-    // Title block
-    doc.setFontSize(32);
+    // Logo & Branding in Left Panel
+    doc.setFontSize(26);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...DARK_TEXT);
-    doc.text('EcoTrack Sensor Log', pageW / 2, 55, { align: 'center' });
-    doc.text('Monitoring Report', pageW / 2, 68, { align: 'center' });
+    doc.setTextColor(255, 255, 255);
+    doc.text('EcoTrack', 18, 50);
+
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...ACCENT);
+    doc.text('BUILDING MONITORING SYSTEM', 18, 57);
+
+    // Sidebar divider
+    doc.setDrawColor(...ACCENT);
+    doc.setLineWidth(0.4);
+    doc.line(18, 62, 75, 62);
+
+    // Sidebar description
+    doc.setFontSize(9.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(200, 200, 200);
+    const sidebarText = doc.splitTextToSize(
+      'Automated environmental telemetry analysis, rule violations, and machine learning energy predictions.',
+      60
+    );
+    doc.text(sidebarText, 18, 70);
+
+    // Right Sidebar Content
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...ACCENT);
+    doc.text('MONITORING REPORT', 110, 38);
+
+    doc.setFontSize(26);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...DARK_GREEN);
+    doc.text('Sensor Log Report', 110, 48);
 
     doc.setFontSize(11);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(100, 100, 100);
-    const subtitleLines = doc.splitTextToSize(
-      'This report provides a comprehensive summary of sensor telemetry data collected by the EcoTrack Monitoring System, including environmental readings, energy predictions, and visual analytics for the selected monitoring period.',
-      pageW - 80
-    );
-    doc.text(subtitleLines, pageW / 2, 82, { align: 'center' });
+    doc.setTextColor(100, 116, 139); // Gray-500
+    doc.text('Audit report of temperature, pressure, battery performance, and energy consumption.', 110, 56);
 
-    // Report information table
+    // Report Parameters Table
     doc.autoTable({
-      startY: 105,
-      margin: { left: 70, right: 70 },
+      startY: 72,
+      margin: { left: 110, right: MARGIN },
       theme: 'plain',
-      styles: { fontSize: 10, cellPadding: 5, textColor: DARK_TEXT },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 10 },
+      styles: { 
+        fontSize: 9.5, 
+        cellPadding: 5, 
+        textColor: [55, 65, 81],
+        lineColor: [243, 244, 246], // Very light grey horizontal dividers
+        lineWidth: 0.2
+      },
       body: [
-        ['Report Generated', generatedStr],
-        ['Monitoring Period', dateRangeText],
-        ['Report Type', periodLabel],
-        ['Selected Sensor Filter', sensorFilterLabel],
-        ['Generated By', 'EcoTrack Monitoring System']
+        ['Report Period', dateRangeText],
+        ['Sensor Group', sensorFilterLabel],
+        ['Analysis Type', periodLabel],
+        ['Generated At', generatedStr],
+        ['System Status', 'All Sensors Audited']
       ],
-      head: [['Field', 'Details']],
-      columnStyles: { 0: { fontStyle: 'bold', cellWidth: 60 } }
+      columnStyles: { 
+        0: { fontStyle: 'bold', cellWidth: 40, textColor: [100, 116, 139] }, 
+        1: { textColor: [17, 24, 39] } 
+      }
     });
-    addTableExplanation('This table provides an overview of the report parameters including the monitoring period, report type, and sensor filter applied during generation.');
 
     // ══════════════════════════════════════════════════════════════════
     // PAGE 2 — SENSOR LOCATION DETAILS
@@ -1084,18 +1227,24 @@ async function exportLogs() {
       margin: { left: MARGIN, right: MARGIN },
       head: [['Sensor Name', 'Sensor ID', 'Building', 'Floor', 'Room', 'Attached Aircon Type', 'Monitoring Status', 'Sensor Status']],
       body: sensorRows,
-      theme: 'plain',
-      styles: { fontSize: 9, cellPadding: 4, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 9, cellPadding: 5 },
-      alternateRowStyles: { fillColor: LIGHT_GRAY },
+      theme: 'striped',
+      styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5, cellPadding: 4 },
+      alternateRowStyles: { fillColor: [249, 250, 251] },
       didParseCell: function(data) {
-        if (data.section === 'body' && data.column.index === 6) {
-          data.cell.styles.textColor = data.cell.raw === 'Online' ? ACCENT : [239, 68, 68];
-          data.cell.styles.fontStyle = 'bold';
+        if (data.section === 'body') {
+          if (data.column.index === 6) {
+            const val = String(data.cell.raw || '');
+            data.cell.styles.textColor = val === 'Active' ? ACCENT : [239, 68, 68];
+            data.cell.styles.fontStyle = 'bold';
+          } else if (data.column.index === 7) {
+            const val = String(data.cell.raw || '');
+            data.cell.styles.textColor = val === 'Online' ? ACCENT : [239, 68, 68];
+            data.cell.styles.fontStyle = 'bold';
+          }
         }
       }
     });
-    addTableExplanation('This table outlines the physical installation locations, attached aircon type, and current operational status for all tracked sensors in the system.');
 
     // ══════════════════════════════════════════════════════════════════
     // PAGE 3 — MONITORING SUMMARY (KPI CARDS)
@@ -1108,8 +1257,13 @@ async function exportLogs() {
       ? ((acActive / filtered.length) * hoursUsed).toFixed(1)
       : '0.0';
 
+    // ── Estimated Bill for PDF (matches selected period) ──
+    const pdfEnergyKwh = parseFloat(energyText) || 0;
+    const pdfEstBill = pdfEnergyKwh * DAVAO_LIGHT_RATE;
+    const fmtP = (v) => 'PHP ' + v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
     const cardW = 60; const cardH = 30; const gap = 7;
-    const startX = MARGIN;
+    const startX = MARGIN + 4;
 
     // Row 1 — 4 cards
     const row1 = [
@@ -1123,18 +1277,20 @@ async function exportLogs() {
 
     // Row 2 — 4 cards
     const row2 = [
+      { label: `Est. ${periodLabel} Bill`, value: fmtP(pdfEstBill), color: [234, 179, 8] },
       { label: 'Online Sensors', value: onlineNodes.size, color: ACCENT },
       { label: 'Offline Sensors', value: offlineNodes.size, color: [239, 68, 68] },
-      { label: 'Avg Battery %', value: avgBat.toFixed(1) + '%', color: ACCENT },
-      { label: 'Avg RSSI %', value: avgRssi.toFixed(1) + '%', color: ACCENT }
+      { label: 'Avg Battery %', value: avgBat.toFixed(1) + '%', color: ACCENT }
     ];
     row2.forEach((c, i) => drawKpiCard(startX + i * (cardW + gap), curY, cardW, cardH, c.label, c.value, c.color));
     curY += cardH + gap;
 
-    // Row 3 — 2 cards
+    // Row 3 — 4 cards
     const row3 = [
+      { label: 'Avg RSSI %', value: avgRssi.toFixed(1) + '%', color: ACCENT },
       { label: 'Active Cooling Duration', value: activeCoolHrs + ' hrs', color: [59, 130, 246] },
-      { label: 'Total Runtime Hours', value: hoursUsed.toFixed(1) + ' hrs', color: DARK_GREEN }
+      { label: 'Total Runtime Hours', value: hoursUsed.toFixed(1) + ' hrs', color: DARK_GREEN },
+      { label: 'Davao Light Rate', value: 'PHP 10.35/kWh', color: ACCENT }
     ];
     row3.forEach((c, i) => drawKpiCard(startX + i * (cardW + gap), curY, cardW, cardH, c.label, c.value, c.color));
 
@@ -1150,23 +1306,22 @@ async function exportLogs() {
 
     function readingTable(log, title, startY) {
       const r = logRow(log);
-      doc.setFontSize(11);
+      doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.setTextColor(...DARK_TEXT);
+      doc.setTextColor(...DARK_GREEN);
       doc.text(title, MARGIN, startY);
       doc.autoTable({
         startY: startY + 3,
         margin: { left: MARGIN, right: MARGIN },
-        theme: 'plain',
-        styles: { fontSize: 9, cellPadding: 4, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-        headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
+        theme: 'striped',
+        styles: { fontSize: 8, cellPadding: 3, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+        headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8, cellPadding: 4 },
         head: [['Timestamp', 'Sensor', 'Building', 'Floor', 'Room', 'Attached Aircon Type', 'AC State', 'Temp', 'Pressure', 'Battery', 'RSSI', 'Status']],
         body: [[r.ts, r.name, r.building, r.floor, r.room, r.type, r.ac,
                 r.temp.toFixed(1) + '°C', r.pres.toFixed(1) + ' kPa',
                 r.batP.toFixed(0) + '%', r.rssiP.toFixed(0) + '%', r.status]]
       });
-      const noteY = addTableExplanation('This table displays a snapshot of sensor telemetry at the specified timestamp, including environmental conditions, attached aircon type, AC state, and sensor health metrics.');
-      return noteY + 5;
+      return doc.lastAutoTable.finalY + 10;
     }
 
     curY = readingTable(firstLog, 'First Recorded Reading', curY);
@@ -1210,12 +1365,11 @@ async function exportLogs() {
       margin: { left: MARGIN, right: MARGIN },
       head: [['Sensor Name', 'Average Temp', 'Peak Temp', 'Average Pressure', 'AC Active (%)', 'Total Readings']],
       body: summaryBody,
-      theme: 'plain',
-      styles: { fontSize: 9, cellPadding: 4, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 9, cellPadding: 5 },
-      alternateRowStyles: { fillColor: LIGHT_GRAY }
+      theme: 'striped',
+      styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5, cellPadding: 4 },
+      alternateRowStyles: { fillColor: [249, 250, 251] }
     });
-    addTableExplanation('This table provides an aggregated summary of environmental metrics and AC utilization for each individual sensor over the selected period. Raw granular data is available via the Excel export function.');
 
     // ══════════════════════════════════════════════════════════════════
     // NEXT PAGE — ENVIRONMENTAL ANALYSIS
@@ -1240,12 +1394,12 @@ async function exportLogs() {
         ['Minimum Temperature', minTemp.toFixed(1) + '°C'],
         ['Maximum Temperature', maxTemp.toFixed(1) + '°C']
       ],
-      theme: 'plain',
-      styles: { fontSize: 9, cellPadding: 4, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: LIGHT_GRAY }
+      theme: 'striped',
+      styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5, cellPadding: 4 },
+      alternateRowStyles: { fillColor: [249, 250, 251] }
     });
-    addTableExplanation('This table summarizes the minimum, maximum, and average recorded temperatures during the selected monitoring period.');
+    const leftTableY = doc.lastAutoTable.finalY;
 
     // Airflow Pressure Analysis
     doc.autoTable({
@@ -1257,14 +1411,14 @@ async function exportLogs() {
         ['Minimum Pressure', minPres.toFixed(1) + ' kPa'],
         ['Maximum Pressure', maxPres.toFixed(1) + ' kPa']
       ],
-      theme: 'plain',
-      styles: { fontSize: 9, cellPadding: 4, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: LIGHT_GRAY }
+      theme: 'striped',
+      styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5, cellPadding: 4 },
+      alternateRowStyles: { fillColor: [249, 250, 251] }
     });
-    addTableExplanation('This table summarizes the airflow pressure extremes and average for the selected monitoring period.');
+    const rightTableY = doc.lastAutoTable.finalY;
 
-    const envTableEnd = Math.max(doc.lastAutoTable.finalY, doc.previousAutoTable ? doc.previousAutoTable.finalY : 0) + 10;
+    const envTableEnd = Math.max(leftTableY, rightTableY) + 8;
 
     // Operational Analysis
     doc.autoTable({
@@ -1278,18 +1432,17 @@ async function exportLogs() {
         ['Online Events', onlineCount],
         ['Offline Events', offlineCount]
       ],
-      theme: 'plain',
-      styles: { fontSize: 9, cellPadding: 4, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: LIGHT_GRAY }
+      theme: 'striped',
+      styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5, cellPadding: 4 },
+      alternateRowStyles: { fillColor: [249, 250, 251] }
     });
-    addTableExplanation('This table quantifies the number of events recorded in each operational state: Active Cooling, Fan Only, AC Off, Online, and Offline.');
 
     let afterOps = doc.lastAutoTable.finalY + 8;
     doc.setFontSize(9);
-    doc.setFont('helvetica', 'italic');
-    doc.setTextColor(100, 100, 100);
-    const interpText = `Temperature ranged from ${minTemp.toFixed(1)}°C to ${maxTemp.toFixed(1)}°C (avg ${avgTempVal.toFixed(1)}°C). ` +
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(75, 85, 99); // Gray-600
+    const interpText = `Summary: Temperature ranged from ${minTemp.toFixed(1)}°C to ${maxTemp.toFixed(1)}°C (avg ${avgTempVal.toFixed(1)}°C). ` +
       `Airflow pressure ranged from ${minPres.toFixed(1)} kPa to ${maxPres.toFixed(1)} kPa. ` +
       `Active cooling was engaged for ${acActive} out of ${filtered.length} events (${((acActive / filtered.length) * 100).toFixed(1)}%).`;
     const interpLines = doc.splitTextToSize(interpText, pageW - MARGIN * 2);
@@ -1318,7 +1471,7 @@ async function exportLogs() {
         }]
       },
       options: {
-        plugins: { legend: { display: true }, title: { display: true, text: label, font: { size: 16 } } },
+        plugins: { legend: { display: true }, title: { display: false } },
         scales: { x: { ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 15 } } }
       }
     });
@@ -1329,7 +1482,7 @@ async function exportLogs() {
       options: {
         plugins: {
           legend: { display: true, position: 'bottom' },
-          title: { display: true, text: label, font: { size: 16 } }
+          title: { display: false }
         }
       }
     });
@@ -1363,9 +1516,9 @@ async function exportLogs() {
       const chartH = chartW * 0.55;
       pair.forEach((ch, idx) => {
         const x = MARGIN + idx * (chartW + 10);
-        doc.setFontSize(9);
+        doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(...DARK_TEXT);
+        doc.setTextColor(...DARK_GREEN);
         doc.text(ch.title, x + chartW / 2, 30, { align: 'center' });
         doc.addImage(ch.img, 'PNG', x, 33, chartW, chartH);
       });
@@ -1376,8 +1529,16 @@ async function exportLogs() {
     sectionTitle('Visual Analytics — Distribution', 20);
     const doughW = (pageW - MARGIN * 2 - 10) / 2;
     const doughH = doughW * 0.65;
-    doc.addImage(acChart, 'PNG', MARGIN, 32, doughW, doughH);
-    doc.addImage(statusChart, 'PNG', MARGIN + doughW + 10, 32, doughW, doughH);
+    
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...DARK_GREEN);
+    
+    doc.text(getDynLabel('Aircon State Distribution'), MARGIN + doughW / 2, 30, { align: 'center' });
+    doc.addImage(acChart, 'PNG', MARGIN, 33, doughW, doughH);
+    
+    doc.text(getDynLabel('Sensor Status Distribution'), MARGIN + doughW + 10 + doughW / 2, 30, { align: 'center' });
+    doc.addImage(statusChart, 'PNG', MARGIN + doughW + 10, 33, doughW, doughH);
 
     // ══════════════════════════════════════════════════════════════════
     // NEXT PAGE — PREDICTIVE ANALYTICS
@@ -1423,21 +1584,20 @@ async function exportLogs() {
         ['Predicted Energy Consumption', predKwh],
         ['Estimated Consumption Rate', predRate]
       ],
-      theme: 'plain',
-      styles: { fontSize: 10, cellPadding: 5, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: LIGHT_GRAY },
+      theme: 'striped',
+      styles: { fontSize: 8.5, cellPadding: 3.5, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+      headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8.5, cellPadding: 4 },
+      alternateRowStyles: { fillColor: [249, 250, 251] },
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 80 } }
     });
-    addTableExplanation('This table displays AI-driven energy consumption predictions based on historical sensor patterns including temperature, pressure, AC on-ratio, and runtime hours.');
 
     let predEndY = doc.lastAutoTable.finalY + 8;
     doc.setFontSize(9);
-    doc.setFont('helvetica', 'italic');
-    doc.setTextColor(100, 100, 100);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(75, 85, 99); // Gray-600
     const predInterp = predKwh !== 'Unavailable'
-      ? `The ${predModel} model estimates an energy consumption of ${predKwh} for the current monitoring period (${dateRangeText}), translating to a rate of approximately ${predRate}. This prediction accounts for average temperature, pressure, AC on-ratio, and runtime hours.`
-      : 'Prediction is currently unavailable. Ensure the Flask backend prediction API is running and accessible.';
+      ? `Summary: The ${predModel} model estimates an energy consumption of ${predKwh} for the current monitoring period (${dateRangeText}), translating to a rate of approximately ${predRate}. This prediction accounts for average temperature, pressure, AC on-ratio, and runtime hours.`
+      : 'Summary: Prediction is currently unavailable. Ensure the Flask backend prediction API is running and accessible.';
     doc.text(doc.splitTextToSize(predInterp, pageW - MARGIN * 2), MARGIN, predEndY);
 
     // ══════════════════════════════════════════════════════════════════
@@ -1471,36 +1631,39 @@ async function exportLogs() {
       ? `The battery level for this sensor averages ${avgBat.toFixed(1)}% — assessed as ${batteryHealth}. The RSSI signal strength averages ${avgRssi.toFixed(1)}% — assessed as ${signalQuality}. ${offlineCount} offline event(s) were recorded.`
       : `Average battery level across all sensors is ${avgBat.toFixed(1)}% — assessed as ${batteryHealth}. Average RSSI signal strength is ${avgRssi.toFixed(1)}% — assessed as ${signalQuality}. ${offlineCount} offline event(s) were recorded.`;
 
-    const execLines = [
-      `OVERALL SENSOR PERFORMANCE`,
-      perfText,
-      ``,
-      `ENVIRONMENTAL STABILITY`,
-      `Temperature readings were ${tempStability}, ranging from ${minTemp.toFixed(1)}°C to ${maxTemp.toFixed(1)}°C with an average of ${avgTempVal.toFixed(1)}°C. Airflow pressure readings were ${presStability}, averaging ${avgPresVal.toFixed(1)} kPa.`,
-      ``,
-      `AC OPERATIONAL BEHAVIOR`,
-      acText,
-      ``,
-      `SENSOR RELIABILITY`,
-      batText
+    // ── Estimated Bill for Executive Summary (matches selected period) ──
+    const execEnergyKwh = parseFloat(energyText) || 0;
+    const execEstBill = execEnergyKwh * DAVAO_LIGHT_RATE;
+    const fmtExec = (v) => 'PHP ' + v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const billText = execEnergyKwh > 0
+      ? `Based on Davao Light's residential rate of PHP 10.35/kWh (May 2026), the estimated ${periodLabel.toLowerCase()} electricity bill is ${fmtExec(execEstBill)} for a predicted energy consumption of ${energyText}. This estimate is computed from the ML energy prediction model output multiplied by the prevailing residential electricity rate.`
+      : 'Estimated electricity bill is unavailable due to insufficient energy consumption data.';
+
+    const execSections = [
+      { header: 'OVERALL SENSOR PERFORMANCE', text: perfText },
+      { header: 'ENVIRONMENTAL STABILITY', text: `Temperature readings were ${tempStability}, ranging from ${minTemp.toFixed(1)}°C to ${maxTemp.toFixed(1)}°C with an average of ${avgTempVal.toFixed(1)}°C. Airflow pressure readings were ${presStability}, averaging ${avgPresVal.toFixed(1)} kPa.` },
+      { header: 'AC OPERATIONAL BEHAVIOR', text: acText },
+      { header: 'ESTIMATED ELECTRICITY BILL (PHP)', text: billText },
+      { header: 'SENSOR RELIABILITY', text: batText }
     ];
 
-    doc.setFontSize(9.5);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...DARK_TEXT);
-    const fullExecText = execLines.join('\n');
-    const wrappedExec = doc.splitTextToSize(fullExecText, pageW - MARGIN * 2);
-    wrappedExec.forEach((line, idx) => {
-      // Bold section headers
-      if (['OVERALL SENSOR PERFORMANCE', 'ENVIRONMENTAL STABILITY', 'AC OPERATIONAL BEHAVIOR',
-           'SENSOR RELIABILITY'].includes(line.trim())) {
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(...ACCENT);
-      } else {
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(...DARK_TEXT);
-      }
-      doc.text(line, MARGIN, curY + idx * 5.5);
+    let summaryY = curY + 5;
+    execSections.forEach(sec => {
+      // Header
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(...DARK_GREEN);
+      doc.text(sec.header, MARGIN, summaryY);
+      summaryY += 5;
+      
+      // Body Text
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(55, 65, 81); // Slate-700
+      const lines = doc.splitTextToSize(sec.text, pageW - MARGIN * 2);
+      doc.text(lines, MARGIN, summaryY);
+      summaryY += lines.length * 4.5 + 5;
     });
 
     // ── Apply headers & footers to all pages ──────────────────────────
@@ -1552,12 +1715,12 @@ async function addExtraPdfSections(doc, filtered, locationMap, sensorNameMap, ai
   doc.autoTable({
     startY: curY,
     margin: { left: MARGIN, right: MARGIN },
-    head: [['Building', 'Floor', 'Room', 'Sensor Name', 'Attached Aircon Type', 'Install Date', 'Status']],
+    head: [['Building', 'Floor', 'Room', 'Sensor Name', 'Attached Aircon Type', 'Install Date & Time', 'Status']],
     body: installationData.length > 0 ? installationData : [['-', '-', '-', '-', '-', '-', '-']],
-    theme: 'plain',
-    styles: { fontSize: 8, cellPadding: 3, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-    headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: LIGHT_GRAY },
+    theme: 'striped',
+    styles: { fontSize: 8, cellPadding: 3, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+    headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8, cellPadding: 3.5 },
+    alternateRowStyles: { fillColor: [249, 250, 251] },
     didParseCell: function(data) {
       if (data.section === 'body' && data.column.index === 6) {
         data.cell.styles.textColor = data.cell.raw === 'ONLINE' ? ACCENT : [239, 68, 68];
@@ -1565,7 +1728,6 @@ async function addExtraPdfSections(doc, filtered, locationMap, sensorNameMap, ai
       }
     }
   });
-  addTableExplanation('This directory categorizes all sensors by their specific building, floor, and room assignments along with their attached aircon type and current online/offline status.');
   
   addHeaderFooter();
 
@@ -1646,13 +1808,12 @@ async function addExtraPdfSections(doc, filtered, locationMap, sensorNameMap, ai
     margin: { left: MARGIN, right: MARGIN },
     head: [['Building', 'Floor', 'Room', 'Sensor', 'Violation Details', 'Date/Time']],
     body: violationData,
-    theme: 'plain',
-    styles: { fontSize: 8, cellPadding: 3, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-    headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: LIGHT_GRAY },
+    theme: 'striped',
+    styles: { fontSize: 8, cellPadding: 3, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+    headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8, cellPadding: 3.5 },
+    alternateRowStyles: { fillColor: [249, 250, 251] },
     columnStyles: { 4: { cellWidth: 100 } } // Give the violation reason more space
   });
-  addTableExplanation('This report outlines all rule violations and anomalies recorded during the monitoring period, pinpointing the specific sensor location and the exact conditions that triggered the alert.');
 
   addHeaderFooter();
 
@@ -1726,24 +1887,27 @@ async function addExtraPdfSections(doc, filtered, locationMap, sensorNameMap, ai
 
   energyRankings.sort((a, b) => b.kwh - a.kwh);
   
+  const fmtRank = (v) => 'PHP ' + v.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rankPeriodLabel = currentPeriod.charAt(0).toUpperCase() + currentPeriod.slice(1);
+
   let rankingBody = energyRankings.map((r, i) => [
-     (i + 1).toString(), r.building, r.floor, r.room, r.kwh.toFixed(2) + ' kWh'
+     (i + 1).toString(), r.building, r.floor, r.room, r.kwh.toFixed(2) + ' kWh', fmtRank(r.kwh * DAVAO_LIGHT_RATE)
   ]);
   
-  if (rankingBody.length === 0) rankingBody = [['-', '-', '-', '-', 'N/A']];
+  if (rankingBody.length === 0) rankingBody = [['-', '-', '-', '-', 'N/A', '-']];
 
   doc.autoTable({
     startY: curY,
     margin: { left: MARGIN, right: MARGIN },
-    head: [['Rank', 'Building', 'Floor', 'Room', 'Predicted kWh']],
+    head: [['Rank', 'Building', 'Floor', 'Room', 'Predicted kWh', `Est. ${rankPeriodLabel} Bill (PHP)`]],
     body: rankingBody,
-    theme: 'plain',
-    styles: { fontSize: 8, cellPadding: 3, textColor: DARK_TEXT, lineColor: ACCENT, lineWidth: 0.1 },
-    headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold' },
-    alternateRowStyles: { fillColor: LIGHT_GRAY },
+    theme: 'striped',
+    styles: { fontSize: 8, cellPadding: 3, textColor: [55, 65, 81], lineColor: [229, 231, 235], lineWidth: 0.1 },
+    headStyles: { fillColor: DARK_GREEN, textColor: WHITE, fontStyle: 'bold', fontSize: 8, cellPadding: 3.5 },
+    alternateRowStyles: { fillColor: [249, 250, 251] },
     columnStyles: { 0: { fontStyle: 'bold', textColor: ACCENT, halign: 'center' } }
   });
-  addTableExplanation('This ranking orders rooms from highest to lowest predicted energy consumption (kWh) to help identify areas with the greatest potential for energy optimization.');
+  addTableExplanation(`Note: Estimates are based on Davao Light's residential rate of PHP 10.35/kWh.`);
 
   addHeaderFooter();
 }

@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rules Management - EcoTrack</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
   <link rel="stylesheet" href="./styles.css?v=38">
   <script src="./js/sidebar.js"></script>
   <script src="./js/sidebar-loader.js?v=4"></script>
@@ -15,14 +20,14 @@
 
 </head>
 
-<body class="app-shell">
+<body class="app-shell bg-gray-50 dark:bg-[#0a0f1d] transition-colors duration-200">
   <div class="flex h-screen">
     <!-- Sidebar will be injected here by sidebar-loader.js -->
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 flex flex-col overflow-hidden">
-      <header class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
-        <h2 class="text-2xl font-bold text-[#18392B] flex items-center gap-2">
+      <header class="bg-white dark:bg-[#0c1328] border-b border-gray-200 dark:border-white/5 px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
+        <h2 class="text-2xl font-bold text-[#18392B] dark:text-cyan-400 flex items-center gap-2">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" class="text-[#10b981]">
             <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" />
             <path d="M12 12l-8-4.3 8-4.3 8 4.3" />
@@ -34,7 +39,7 @@
       <div class="flex-1 flex overflow-hidden gap-4 p-4">
         <!-- Left: Notifications Messages Panel -->
         <div id="notificationsPanel"
-          class="w-[300px] bg-white border-[2px] border-[#10b981] rounded-3xl p-5 flex flex-col overflow-hidden">
+          class="w-[300px] bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-3xl p-5 flex flex-col overflow-hidden">
           <div class="flex items-center gap-3 mb-4">
             <div class="bg-[#18392B] text-white p-2 rounded-[10px]">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
@@ -42,23 +47,23 @@
                 <path d="M13.73 21a2 2 0 0 1-3.46 0" />
               </svg>
             </div>
-            <h3 class="text-lg font-bold text-[#18392B]">Added Notifications</h3>
+            <h3 class="text-lg font-bold text-[#18392B] dark:text-cyan-400">Added Notifications</h3>
           </div>
 
           <!-- Placeholder when no rules added -->
           <div id="notificationsPlaceholder" class="flex-1 flex items-center justify-center text-center">
-            <p class="text-xs text-gray-500">Add rules to see notifications</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Add rules to see notifications</p>
           </div>
 
           <!-- Notifications content (hidden until rules added) -->
           <div id="notificationsContent" class="flex-1 flex flex-col overflow-hidden hidden">
             <div id="notificationsList" class="flex-1 overflow-y-auto space-y-2">
-              <p class="text-xs text-gray-500 text-center">No notifications yet</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400 text-center">No notifications yet</p>
             </div>
 
             <!-- Notify Button -->
             <button id="notifyToggleBtn"
-              class="mt-4 w-full px-4 py-2.5 bg-white border-2 border-[#10b981] text-[#18392B] rounded-[20px] text-sm font-bold transition-colors flex items-center justify-center gap-2 hover:bg-gray-50">
+              class="mt-4 w-full px-4 py-2.5 bg-white dark:bg-slate-900 border-2 border-[#10b981] dark:border-[#10b981]/40 text-[#18392B] dark:text-gray-200 rounded-[20px] text-sm font-bold transition-colors flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-slate-800">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                 <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -68,7 +73,7 @@
         </div>
 
         <!-- Right: Rules List -->
-        <div class="flex-1 bg-white border-[2px] border-[#10b981] rounded-3xl p-6 flex flex-col overflow-hidden shadow-sm">
+        <div class="flex-1 bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-3xl p-6 flex flex-col overflow-hidden shadow-sm">
           <div class="mb-6 flex justify-between items-center">
             <div class="flex items-center gap-3">
               <div class="bg-[#18392B] text-white p-2 rounded-[10px]">
@@ -76,10 +81,10 @@
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
               </div>
-              <h3 class="text-xl font-bold text-[#18392B]">Active Rules</h3>
+              <h3 class="text-xl font-bold text-[#18392B] dark:text-cyan-400">Active Rules</h3>
             </div>
             <button id="addRuleBtn"
-              class="px-5 py-2.5 bg-[#18392B] text-white rounded-[10px] text-sm font-bold transition-colors flex items-center gap-2 hover:bg-[#0b291d]">
+              class="px-5 py-2.5 bg-[#18392B] dark:bg-[#10b981] text-white rounded-[10px] text-sm font-bold transition-colors flex items-center gap-2 hover:bg-[#0b291d] dark:hover:bg-emerald-600 border-0 cursor-pointer">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -88,17 +93,17 @@
           </div>
           <div class="flex items-center justify-between gap-2 mb-6">
             <div class="flex gap-2">
-              <button class="ruleFilterBtn px-4 py-1.5 border border-[#10b981] text-gray-500 hover:border-[#10b981] rounded-[10px] text-xs font-bold transition-colors"
+              <button class="ruleFilterBtn px-4 py-1.5 border border-[#10b981] dark:border-[#10b981]/40 text-gray-500 dark:text-gray-400 hover:border-[#10b981] rounded-[10px] text-xs font-bold transition-colors"
                 data-filter="all">All</button>
-              <button class="ruleFilterBtn px-4 py-1.5 bg-[#18392B] text-white border border-[#18392B] rounded-[10px] text-xs font-bold transition-colors"
+              <button class="ruleFilterBtn px-4 py-1.5 bg-[#18392B] dark:bg-[#10b981] text-white border border-[#18392B] dark:border-[#10b981]/20 rounded-[10px] text-xs font-bold transition-colors"
                 data-filter="temperature">Temperature</button>
-              <button class="ruleFilterBtn px-4 py-1.5 border border-[#10b981] text-gray-500 hover:border-[#10b981] rounded-[10px] text-xs font-bold transition-colors"
+              <button class="ruleFilterBtn px-4 py-1.5 border border-[#10b981] dark:border-[#10b981]/40 text-gray-500 dark:text-gray-400 hover:border-[#10b981] rounded-[10px] text-xs font-bold transition-colors"
                 data-filter="battery">Battery</button>
-              <button class="ruleFilterBtn px-4 py-1.5 border border-[#10b981] text-gray-500 hover:border-[#10b981] rounded-[10px] text-xs font-bold transition-colors"
+              <button class="ruleFilterBtn px-4 py-1.5 border border-[#10b981] dark:border-[#10b981]/40 text-gray-500 dark:text-gray-400 hover:border-[#10b981] rounded-[10px] text-xs font-bold transition-colors"
                 data-filter="disabled">Disabled</button>
             </div>
             <button id="clearRulesBtn"
-                      class="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold transition-colors bg-white border border-red-400 text-red-500 rounded-[10px] hover:bg-red-50"
+                      class="flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold transition-colors bg-white dark:bg-slate-900 border border-red-400 dark:border-red-800/40 text-red-500 dark:text-red-400 rounded-[10px] hover:bg-red-50 dark:hover:bg-slate-800/20 cursor-pointer"
                       title="Clear all rules" aria-label="Clear all rules">
                       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
                       Clear All
@@ -106,9 +111,9 @@
           </div>
 
           <!-- Rules Table -->
-          <div class="flex-1 overflow-auto rounded-[14px] border border-[#10b981]">
+          <div class="flex-1 overflow-auto rounded-[14px] border border-[#10b981] dark:border-[#10b981]/20">
             <table class="w-full text-left border-collapse">
-              <thead class="bg-[#0b291d] text-white sticky top-0 z-10">
+              <thead class="bg-[#0b291d] dark:bg-[#081a14] text-white dark:text-[#a7f3d0] sticky top-0 z-10">
                 <tr class="text-[11px] font-bold uppercase tracking-wider">
                   <th class="px-5 py-4 w-12 text-center">#</th>
                   <th class="px-5 py-4">TYPE</th>
@@ -123,9 +128,9 @@
                   <th class="px-5 py-4">ACTIONS</th>
                 </tr>
               </thead>
-              <tbody id="rulesTableBody" class="bg-white divide-y divide-gray-100">
+              <tbody id="rulesTableBody" class="bg-white dark:bg-[#0c1328]/40 divide-y divide-gray-100 dark:divide-white/5 text-gray-800 dark:text-gray-200">
                 <tr class="text-center">
-                  <td colspan="11" class="px-5 py-8 text-gray-500 font-medium">No rules created yet. Click "Add Rule" to get started.
+                  <td colspan="11" class="px-5 py-8 text-gray-500 dark:text-gray-400 font-medium">No rules created yet. Click "Add Rule" to get started.
                   </td>
                 </tr>
               </tbody>
@@ -141,22 +146,22 @@
     style="display: none; position: fixed; inset: 0; background-color: rgba(7, 13, 26, 0.72); z-index: 50;"
     class="flex items-center justify-center p-4">
     <div
-      class="bg-white rounded-3xl w-full max-w-2xl p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+      class="bg-white dark:bg-[#0c1328] dark:border dark:border-white/10 rounded-3xl w-full max-w-2xl p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-2xl font-bold text-black flex items-center gap-3">
+        <h3 class="text-2xl font-bold text-black dark:text-cyan-400 flex items-center gap-3">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#10b981]">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>
           <span id="modalTitle">Add New Rule</span>
         </h3>
-        <button id="closeRuleModal" class="text-gray-400 hover:text-black transition-colors text-2xl font-bold">✕</button>
+        <button id="closeRuleModal" class="text-gray-400 hover:text-black dark:hover:text-white transition-colors text-2xl font-bold border-0 bg-transparent cursor-pointer">✕</button>
       </div>
 
       <!-- Rule Type Selection -->
       <div class="mb-5">
-        <label class="block text-sm font-bold text-black mb-2">Rule Type</label>
-        <select id="ruleType" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+        <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Rule Type</label>
+        <select id="ruleType" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
           <option value="">Select a rule type...</option>
           <option value="temperature">Temperature Threshold</option>
           <option value="battery">Battery Level Alert</option>
@@ -166,20 +171,20 @@
       <!-- Location Selection (Building -> Floor -> Room) -->
       <div id="locationSelection" class="mb-5 hidden">
         <div class="mb-4">
-          <label class="block text-sm font-bold text-black mb-2">Select Building</label>
-          <select id="ruleBuilding" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Select Building</label>
+          <select id="ruleBuilding" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
             <option value="">Choose a building...</option>
           </select>
         </div>
         <div class="mb-4">
-          <label class="block text-sm font-bold text-black mb-2">Select Floor</label>
-          <select id="ruleFloor" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Select Floor</label>
+          <select id="ruleFloor" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
             <option value="">Choose a floor...</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm font-bold text-black mb-2">Select Room</label>
-          <select id="ruleRoom" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Select Room</label>
+          <select id="ruleRoom" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
             <option value="">Choose a room...</option>
           </select>
         </div>
@@ -187,16 +192,16 @@
 
       <!-- Available AC Sensors in Room (for Temperature) -->
       <div id="roomNodesSelection" class="mb-5 hidden">
-        <label class="block text-sm font-bold text-black mb-2">Select AC Sensor(s) <span class="text-xs text-gray-500 font-medium ml-1">(Hold Ctrl/Cmd to select multiple)</span></label>
-        <select id="ruleRoomNode" multiple class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors font-medium cursor-pointer" size="4">
+        <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Select AC Sensor(s) <span class="text-xs text-gray-500 font-medium ml-1">(Hold Ctrl/Cmd to select multiple)</span></label>
+        <select id="ruleRoomNode" multiple class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors font-medium cursor-pointer" size="4">
           <option value="">Choose node(s)...</option>
         </select>
       </div>
 
       <!-- AC Sensor Selection (for Battery) -->
       <div id="nodeSelection" class="mb-5 hidden">
-        <label class="block text-sm font-bold text-black mb-2">Select AC Sensor</label>
-        <select id="ruleNode" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+        <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Select AC Sensor</label>
+        <select id="ruleNode" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
           <option value="">Choose an AC sensor...</option>
         </select>
       </div>
@@ -204,8 +209,8 @@
       <!-- Condition and Value (Grid) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
         <div>
-          <label class="block text-sm font-bold text-black mb-2">Condition</label>
-          <select id="ruleCondition" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Condition</label>
+          <select id="ruleCondition" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
             <option value="">Select condition...</option>
             <option value="above">Above (>)</option>
             <option value="below">Below (<)</option>
@@ -213,29 +218,29 @@
           </select>
         </div>
         <div>
-          <label class="block text-sm font-bold text-black mb-2">Value</label>
-          <input type="number" id="ruleValue" placeholder="Enter value" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors font-medium">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Value</label>
+          <input type="number" id="ruleValue" placeholder="Enter value" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors font-medium">
         </div>
         <div>
-          <label class="block text-sm font-bold text-black mb-2">Unit</label>
-          <select id="ruleUnit" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors appearance-none font-medium cursor-pointer">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Unit</label>
+          <select id="ruleUnit" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors appearance-none font-medium cursor-pointer">
             <option value="">Unit...</option>
             <option value="°C">°C (Temp)</option>
             <option value="%">% (Battery)</option>
           </select>
         </div>
         <div id="durationSection" class="hidden">
-          <label class="block text-sm font-bold text-black mb-2">Duration (mins)</label>
-          <input type="number" id="ruleDuration" placeholder="e.g. 15" class="w-full px-4 py-3 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black outline-none transition-colors font-medium">
+          <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Duration (mins)</label>
+          <input type="number" id="ruleDuration" placeholder="e.g. 15" class="w-full px-4 py-3 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 outline-none transition-colors font-medium">
         </div>
       </div>
 
       <!-- Schedule Section -->
-      <div class="mb-6 p-6 bg-white border-2 border-[#10b981] rounded-2xl relative overflow-hidden">
+      <div class="mb-6 p-6 bg-white dark:bg-slate-950/20 border-2 border-[#10b981] dark:border-[#10b981]/20 rounded-2xl relative overflow-hidden">
         <!-- Decoration -->
         
         
-        <h4 class="text-black font-bold flex items-center gap-2 mb-4 text-sm">
+        <h4 class="text-black dark:text-cyan-400 font-bold flex items-center gap-2 mb-4 text-sm">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
             <line x1="16" y1="2" x2="16" y2="6" />
@@ -247,44 +252,44 @@
         <div class="grid grid-cols-2 gap-4 relative z-10">
           <div>
             <label class="block text-xs font-bold text-[#10b981] mb-1.5 uppercase tracking-wider">Start Date</label>
-            <input type="date" id="ruleStartDate" class="w-full px-3 py-2.5 bg-white border-2 border-[#10b981] rounded-xl text-black text-sm font-medium outline-none">
+            <input type="date" id="ruleStartDate" class="w-full px-3 py-2.5 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-xl text-black dark:text-gray-100 text-sm font-medium outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-[#10b981] mb-1.5 uppercase tracking-wider">Start Time</label>
-            <input type="time" id="ruleStartTime" class="w-full px-3 py-2.5 bg-white border-2 border-[#10b981] rounded-xl text-black text-sm font-medium outline-none">
+            <input type="time" id="ruleStartTime" class="w-full px-3 py-2.5 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-xl text-black dark:text-gray-100 text-sm font-medium outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-[#10b981] mb-1.5 uppercase tracking-wider">End Date</label>
-            <input type="date" id="ruleEndDate" class="w-full px-3 py-2.5 bg-white border-2 border-[#10b981] rounded-xl text-black text-sm font-medium outline-none">
+            <input type="date" id="ruleEndDate" class="w-full px-3 py-2.5 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-xl text-black dark:text-gray-100 text-sm font-medium outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-[#10b981] mb-1.5 uppercase tracking-wider">End Time</label>
-            <input type="time" id="ruleEndTime" class="w-full px-3 py-2.5 bg-white border-2 border-[#10b981] rounded-xl text-black text-sm font-medium outline-none">
+            <input type="time" id="ruleEndTime" class="w-full px-3 py-2.5 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-xl text-black dark:text-gray-100 text-sm font-medium outline-none">
           </div>
         </div>
-        <p class="text-xs text-black/70 mt-3 font-medium relative z-10">Rule will only trigger within this date/time range (leave blank for always active)</p>
+        <p class="text-xs text-black/70 dark:text-gray-400 mt-3 font-medium relative z-10">Rule will only trigger within this date/time range (leave blank for always active)</p>
       </div>
 
       <!-- Message -->
       <div class="mb-6">
-        <label class="block text-sm font-bold text-black mb-2">Notification Message</label>
-        <textarea id="ruleMessage" placeholder="Custom message for notification..." class="w-full h-24 p-4 bg-white border-2 border-[#10b981] focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black font-medium outline-none transition-colors resize-none"></textarea>
-        <p class="text-xs text-gray-500 mt-2 font-medium">Use <span class="text-[#10b981] font-bold">{value}</span>, <span class="text-[#10b981] font-bold">{unit}</span>, <span class="text-[#10b981] font-bold">{room}</span>, <span class="text-[#10b981] font-bold">{node}</span> as placeholders</p>
+        <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Notification Message</label>
+        <textarea id="ruleMessage" placeholder="Custom message for notification..." class="w-full h-24 p-4 bg-white dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/40 focus:border-[#059669] hover:border-[#34d399] rounded-xl text-black dark:text-gray-100 font-medium outline-none transition-colors resize-none"></textarea>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 font-medium">Use <span class="text-[#10b981] font-bold">{value}</span>, <span class="text-[#10b981] font-bold">{unit}</span>, <span class="text-[#10b981] font-bold">{room}</span>, <span class="text-[#10b981] font-bold">{node}</span> as placeholders</p>
       </div>
 
       <!-- Enabled Toggle -->
-      <div class="mb-8 flex items-center gap-3 bg-white p-4 rounded-xl border-2 border-[#10b981] cursor-pointer" onclick="document.getElementById('ruleEnabled').click()">
+      <div class="mb-8 flex items-center gap-3 bg-white dark:bg-slate-950/20 p-4 rounded-xl border-2 border-[#10b981] dark:border-[#10b981]/25 cursor-pointer" onclick="document.getElementById('ruleEnabled').click()">
         <input type="checkbox" id="ruleEnabled" checked class="w-5 h-5 accent-[#10b981] cursor-pointer">
-        <label for="ruleEnabled" class="text-sm font-bold text-black cursor-pointer pointer-events-none">Enable this rule immediately</label>
+        <label for="ruleEnabled" class="text-sm font-bold text-black dark:text-gray-200 cursor-pointer pointer-events-none">Enable this rule immediately</label>
       </div>
 
       <!-- Buttons -->
       <div class="flex gap-4">
-        <button id="saveRuleBtn" class="flex-1 px-4 py-3.5 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl text-sm font-bold transition-colors shadow-sm flex items-center justify-center gap-2">
+        <button id="saveRuleBtn" class="flex-1 px-4 py-3.5 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl text-sm font-bold transition-colors shadow-sm flex items-center justify-center gap-2 border-0 cursor-pointer">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
           Save Rule
         </button>
-        <button id="closeRuleModalBtn" class="flex-1 px-4 py-3.5 bg-white hover:bg-gray-50 border-2 border-[#10b981] text-black rounded-xl text-sm font-bold transition-colors">
+        <button id="closeRuleModalBtn" class="flex-1 px-4 py-3.5 bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 border-2 border-[#10b981] dark:border-[#10b981]/40 text-black dark:text-gray-200 rounded-xl text-sm font-bold transition-colors cursor-pointer">
           Cancel
         </button>
       </div>
@@ -322,11 +327,11 @@
   <!-- MODAL: Notification Details -->
   <div id="notificationDetailModal"
     class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] items-center justify-center p-4 transition-opacity duration-200">
-    <div class="bg-white rounded-3xl w-full max-w-lg p-8 shadow-2xl">
+    <div class="bg-white dark:bg-[#0c1328] dark:border dark:border-white/10 rounded-3xl w-full max-w-lg p-8 shadow-2xl">
       <!-- Header -->
       <div class="flex justify-between items-center mb-6">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#18392B] text-[#10b981] flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-[#18392B] dark:bg-[#081a14] text-[#10b981] flex items-center justify-center shrink-0">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -334,19 +339,19 @@
           </div>
           <div>
             <span id="notificationDetailType" class="text-xs font-bold text-[#10b981] uppercase tracking-wider">Notification</span>
-            <h3 id="notificationDetailTitle" class="text-xl font-bold text-black">Details</h3>
+            <h3 id="notificationDetailTitle" class="text-xl font-bold text-black dark:text-cyan-400">Details</h3>
           </div>
         </div>
-        <button id="closeNotificationDetailBtn" class="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-gray-200 text-gray-400 hover:text-black hover:border-[#10b981] transition-colors" aria-label="Close details">✕</button>
+        <button id="closeNotificationDetailBtn" class="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-gray-200 dark:border-white/10 text-gray-400 hover:text-black dark:hover:text-white hover:border-[#10b981] transition-colors bg-transparent cursor-pointer" aria-label="Close details">✕</button>
       </div>
 
       <!-- Meta -->
-      <p id="notificationDetailMeta" class="text-sm text-gray-500 font-medium mb-4">Room • Time</p>
+      <p id="notificationDetailMeta" class="text-sm text-gray-500 dark:text-gray-400 font-medium mb-4">Room • Time</p>
 
       <!-- Message Card -->
-      <div class="p-4 bg-gray-50 border-2 border-[#10b981] rounded-2xl mb-6">
+      <div class="p-4 bg-gray-50 dark:bg-slate-950/40 border-2 border-[#10b981] dark:border-[#10b981]/25 rounded-2xl mb-6">
         <p class="text-xs font-bold text-[#10b981] uppercase tracking-wider mb-2">Message</p>
-        <p id="notificationDetailMessage" class="text-sm text-black font-medium leading-relaxed">Message</p>
+        <p id="notificationDetailMessage" class="text-sm text-black dark:text-gray-100 font-medium leading-relaxed">Message</p>
       </div>
 
       <!-- Detail Fields -->
@@ -356,7 +361,7 @@
 
       <!-- Footer -->
       <div class="flex justify-end">
-        <button id="closeNotificationDetailBtnAlt" class="px-6 py-2.5 bg-white hover:bg-gray-50 border-2 border-[#10b981] text-black rounded-xl text-sm font-bold transition-colors">
+        <button id="closeNotificationDetailBtnAlt" class="px-6 py-2.5 bg-white dark:bg-slate-900 hover:bg-gray-50 dark:hover:bg-slate-800 border-2 border-[#10b981] dark:border-[#10b981]/40 text-black dark:text-gray-200 rounded-xl text-sm font-bold transition-colors cursor-pointer">
           Close
         </button>
       </div>

@@ -6,6 +6,43 @@ const pb = new PocketBase('http://127.0.0.1:8090');
 let tempChart, pressureChart, pressureHeatmapChart, nodeDetailTempChart, nodeDetailPressureChart;
 let ruleComplianceChart;
 let batteryDegradationChart, tempStabilityChart, roomHealthRadarChart, signalReliabilityChart;
+
+function updateAllChartsTheme() {
+  const isDark = localStorage.getItem('ecoTrackTheme') === 'dark';
+  const textColor = isDark ? '#e6eefc' : '#000000';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.15)';
+  
+  const charts = [
+    tempChart, pressureChart, pressureHeatmapChart,
+    nodeDetailTempChart, nodeDetailPressureChart, ruleComplianceChart,
+    batteryDegradationChart, tempStabilityChart, roomHealthRadarChart,
+    signalReliabilityChart
+  ];
+  
+  charts.forEach(chart => {
+    if (!chart) return;
+    
+    if (chart.options.scales) {
+      Object.values(chart.options.scales).forEach(scale => {
+        if (scale.ticks) scale.ticks.color = textColor;
+        if (scale.grid) scale.grid.color = gridColor;
+      });
+    }
+    if (chart.options.scales && chart.options.scales.r) {
+      const rScale = chart.options.scales.r;
+      if (rScale.pointLabels) rScale.pointLabels.color = textColor;
+      if (rScale.grid) rScale.grid.color = gridColor;
+      if (rScale.angleLines) rScale.angleLines.color = gridColor;
+    }
+    if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+      chart.options.plugins.legend.labels.color = textColor;
+    }
+    chart.update('none');
+  });
+}
+
+window.addEventListener('theme:changed', updateAllChartsTheme);
+
 let pullDownActiveRoomId = 'all';
 let selectedNodeId = 'all';
 let analyticsPeriod = 'active';
@@ -1632,6 +1669,7 @@ async function initRuleComplianceBenchmarking() {
       }
     }
   });
+  updateAllChartsTheme();
 }
 
 function parseRoomNodes(nodesField) {
@@ -1649,19 +1687,16 @@ function parseRoomNodes(nodesField) {
 
 function getApplicableRules(rules, roomId, nodeId, roomName = null) {
   return rules.filter(rule => {
-    // If rule has a room_id, it must match. If it's empty, it applies to all rooms.
-    const matchRoom = !rule.room_id || rule.room_id === roomId;
+    // Strictly require the rule to be associated with this room
+    if (rule.room_id !== roomId) return false;
     
     // Check if the rule specifically targets this node
     const targetsNode = rule.nodeIds && rule.nodeIds.includes(nodeId);
     
-    // Check if the rule is room-wide (has a room_id but no specific nodes selected)
-    const isRoomWide = rule.room_id === roomId && (!rule.nodeIds || rule.nodeIds.length === 0);
-    
-    // Check if it's a completely global rule (no room, no nodes)
-    const isGlobal = !rule.room_id && (!rule.nodeIds || rule.nodeIds.length === 0);
+    // Check if the rule is room-wide (no specific nodes selected)
+    const isRoomWide = !rule.nodeIds || rule.nodeIds.length === 0;
 
-    return targetsNode || isRoomWide || isGlobal;
+    return targetsNode || isRoomWide;
   });
 }
 

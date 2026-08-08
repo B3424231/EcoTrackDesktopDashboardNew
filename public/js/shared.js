@@ -83,6 +83,10 @@ if (!window.PocketBase) {
 const originalFetch = window.fetch;
 window.fetch = async (url, options) => {
     if (typeof url === 'string') {
+        // If the URL explicitly targets the Python backend or PocketBase database, bypass mock layer
+        if (url.includes(':5000') || url.includes('localhost:5000') || url.includes('127.0.0.1:5000') || url.includes(':8090') || url.includes('127.0.0.1:8090')) {
+            return originalFetch(url, options);
+        }
         if (url.includes('/api/health')) {
             return new Response(JSON.stringify({ status: 'ok' }), { status: 200, headers: {'Content-Type': 'application/json'} });
         }
@@ -115,6 +119,84 @@ window.fetch = async (url, options) => {
         }
         if (url.includes('/api/set-sleep')) {
             return new Response(JSON.stringify({ success: true }), { status: 200, headers: {'Content-Type': 'application/json'} });
+        }
+        if (url.includes('/api/prediction-features')) {
+            const queryParams = new URL(url, window.location.origin).searchParams;
+            const model = queryParams.get('model') || 'random_forest';
+            return new Response(JSON.stringify({
+                model,
+                features: ["Day", "Week", "Month", "Hour", "Day_of_Week", "temperature", "pressure", "status_0.0", "status_1.0"],
+                n_features: 9
+            }), { status: 200, headers: {'Content-Type': 'application/json'} });
+        }
+        if (url.includes('/api/prediction-metrics')) {
+            const parsedUrl = url.startsWith('http') ? url : (window.location.origin + url);
+            const queryParams = new URL(parsedUrl).searchParams;
+            const model = queryParams.get('model') || 'random_forest';
+            const metrics_db = {
+                'random_forest': { 'r2': 0.7804, 'mse': 64.4390, 'rmse': 8.0274, 'mae': 6.1165, 'evs': 0.7805 },
+                'decision_tree': { 'r2': 0.7327, 'mse': 78.4289, 'rmse': 8.8560, 'mae': 6.6305, 'evs': 0.7328 },
+                'xgboost': { 'r2': 0.8082, 'mse': 56.2669, 'rmse': 7.5011, 'mae': 5.7755, 'evs': 0.8083 },
+            };
+            const metrics = metrics_db[model] || metrics_db['random_forest'];
+            return new Response(JSON.stringify({ model, metrics }), { status: 200, headers: {'Content-Type': 'application/json'} });
+        }
+        if (url.includes('/api/predict-energy')) {
+            let data = {};
+            try {
+                data = JSON.parse(options?.body || '{}');
+            } catch (e) {}
+            const model = data.model || 'random_forest';
+            const avg_temp = parseFloat(data.avg_temp ?? 23.0);
+            const avg_pressure = parseFloat(data.avg_pressure ?? 0.5);
+            const period = data.period || 'daily';
+            const ac_on_ratio = parseFloat(data.ac_on_ratio ?? 0.5);
+            const hours_used = data.hours_used !== undefined ? parseFloat(data.hours_used) : null;
+            
+            const period_hours = hours_used !== null ? hours_used : ({ daily: 24, weekly: 168, monthly: 720 }[period] || 24);
+            const baseKwh = 0.012 + (ac_on_ratio * 0.018) + (Math.max(0, avg_temp - 22) * 0.002) + (avg_pressure * 0.005);
+            const kwh = Math.max(0, baseKwh * period_hours);
+            
+            return new Response(JSON.stringify({
+                model,
+                period,
+                kwh: parseFloat(kwh.toFixed(4)),
+                avg_temp,
+                avg_pressure,
+                ac_on_ratio,
+                hours_eval: period_hours
+            }), { status: 200, headers: {'Content-Type': 'application/json'} });
+        }
+        if (url.includes('/api/collections/administrators/auth-with-password')) {
+            return new Response(JSON.stringify({
+                token: 'mock-token',
+                record: {
+                    id: 'mock-user',
+                    collectionId: 'administrators-col',
+                    collectionName: 'administrators',
+                    username: 'admin',
+                    email: 'admin@ecotrack.local',
+                    role: 'admin',
+                    is_active: true,
+                    created: '2026-07-03T00:00:00Z'
+                }
+            }), { status: 200, headers: {'Content-Type': 'application/json'} });
+        }
+        if (url.includes('/api/collections/administrators/records')) {
+            let requestData = {};
+            try {
+                requestData = JSON.parse(options?.body || '{}');
+            } catch (e) {}
+            return new Response(JSON.stringify({
+                id: 'mock-user',
+                collectionId: 'administrators-col',
+                collectionName: 'administrators',
+                username: requestData.username || 'admin',
+                email: requestData.email || 'admin@ecotrack.local',
+                role: 'admin',
+                is_active: true,
+                created: '2026-07-03T00:00:00Z'
+            }), { status: 200, headers: {'Content-Type': 'application/json'} });
         }
         if (url.includes('/auth/login')) {
             return new Response(JSON.stringify({ token: 'mock-token' }), { status: 200, headers: {'Content-Type': 'application/json'} });
@@ -301,3 +383,12 @@ function generateTimeLabels(hours) {
     return hour + ':00';
   });
 }
+
+// Fix keyboard focus routing bug in Chromium/Electron/WebViews on alt-tab window focus
+window.addEventListener('focus', () => {
+  const active = document.activeElement;
+  if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+    active.blur();
+    active.focus();
+  }
+});

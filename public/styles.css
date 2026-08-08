@@ -817,19 +817,41 @@ input:focus {
   margin: 0 !important;
 }
 
-#sidebar.collapsed .nav-link span:not(#notificationBadge) {
+#sidebar.collapsed .nav-link span:not(.notif-badge) {
   display: none;
   opacity: 0;
 }
 
-#sidebar.collapsed .nav-link #notificationBadge {
+/* Badge in EXPANDED mode: inline pill next to text, pushed to right */
+.notif-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 0 5px;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25); }
+  50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.1); }
+}
+
+/* Badge in COLLAPSED mode: overlay on icon */
+#sidebar.collapsed .nav-link .notif-badge {
   display: flex !important;
   opacity: 1;
-  right: 12px;
-  top: 6px;
+  position: absolute;
+  right: 4px;
+  top: 4px;
   width: 18px;
   height: 18px;
-  font-size: 0.65rem;
+  min-width: 18px;
+  font-size: 0.6rem;
+  padding: 0;
+  margin-left: 0;
 }
 
 #sidebar.collapsed .nav-link {
@@ -4043,26 +4065,26 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
 }
 
 .telem-metric-icon {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
   padding: 0 !important;
   justify-content: center !important;
 }
 
 .telem-signal-icon,
 .telem-battery-icon {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
   padding: 0 !important;
   justify-content: center !important;
 }
 
 .telem-schedule-icon {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
   padding: 0 !important;
   justify-content: center !important;
 }
@@ -4138,7 +4160,7 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
   align-items: center !important;
 }
 .telem-schedule-value {
-  font-size: 0.85rem !important; /* Make the time text slightly smaller to fit better */
+  font-size: 0.68rem !important; /* Make the time text slightly smaller to fit better */
   line-height: 1.1 !important;
   white-space: nowrap !important;
 }
@@ -4448,7 +4470,7 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
 .telem-schedule-value {
   color: #0b291d !important;
   font-weight: 900 !important;
-  font-size: clamp(0.49rem, 0.96vw, 0.62rem) !important;
+  font-size: 0.68rem !important;
   line-height: 1 !important;
   margin-top: 3px !important;
   white-space: normal !important;
@@ -4456,7 +4478,7 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
 }
 .telem-schedule-unit {
   color: #10b981 !important;
-  font-size: clamp(0.24rem, 0.58vw, 0.31rem) !important;
+  font-size: 0.45rem !important;
   line-height: 1 !important;
   white-space: nowrap !important;
 }
@@ -4564,11 +4586,19 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
 
 /* Fix grid alignments */
 .telem-metrics-grid,
-.telem-stats-grid,
-.telem-schedule-panel {
+.telem-stats-grid {
   padding-left: 18px !important;
   padding-right: 18px !important;
   width: 100% !important;
+}
+
+.telem-schedule-panel {
+  margin-left: 18px !important;
+  margin-right: 18px !important;
+  margin-top: 2px !important;
+  margin-bottom: 0 !important;
+  padding: 4px !important;
+  width: auto !important;
 }
 
 .telem-metrics-grid {
@@ -4582,15 +4612,16 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  padding: 12px !important;
+  padding: 10px 8px !important;
   overflow: hidden !important;
   position: relative !important;
+  min-height: 68px !important;
 }
 
 .telem-metric-content {
   display: flex !important;
   align-items: flex-start !important;
-  gap: 12px !important;
+  gap: 6px !important;
   z-index: 2 !important;
 }
 
@@ -4604,7 +4635,8 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
-  padding: 12px !important;
+  padding: 10px 8px !important;
+  min-height: 68px !important;
 }
 
 .telem-signal-row,
@@ -4701,19 +4733,603 @@ button.text-gray-400.hover\:text-white.border-dashed:hover {
 }
 
 
-/* Metric text shrink for tiny tiles */
+/* Metric text styling - increased readability without cut-offs */
 .telem-metric-label {
-  font-size: 0.4rem !important;
+  font-size: 0.46rem !important;
   letter-spacing: 0.05em !important;
   white-space: nowrap !important;
   overflow: visible !important;
 }
 
 .telem-metric-value {
-  font-size: 0.75rem !important;
+  font-size: 0.85rem !important;
   white-space: nowrap !important;
 }
 
 .telem-metric-value .unit {
+  font-size: 0.55rem !important;
+}
+
+.telem-stat-label {
+  font-size: 0.48rem !important;
+}
+
+.telem-signal-strength {
+  font-size: 0.75rem !important;
+}
+
+.telem-signal-dbm {
+  font-size: 0.52rem !important;
+}
+
+.telem-battery-percent {
+  font-size: 0.85rem !important;
+}
+
+/* Sidebar Available AC Sensors specific overrides to prevent text cut-off */
+#availableNodesList .telem-metric-label {
+  font-size: 0.48rem !important;
+}
+#availableNodesList .telem-metric-value {
+  font-size: 0.95rem !important;
+}
+#availableNodesList .telem-metric-value .unit {
+  font-size: 0.55rem !important;
+}
+#availableNodesList .telem-stat-label {
+  font-size: 0.48rem !important;
+}
+#availableNodesList .telem-signal-strength {
+  font-size: 0.75rem !important;
+}
+#availableNodesList .telem-signal-dbm {
+  font-size: 0.55rem !important;
+}
+#availableNodesList .telem-battery-percent {
+  font-size: 0.95rem !important;
+}
+#availableNodesList .telem-schedule-value {
+  font-size: 0.75rem !important;
+}
+#availableNodesList .telem-schedule-label {
   font-size: 0.45rem !important;
+}
+#availableNodesList .telem-schedule-meta {
+  font-size: 0.45rem !important;
+}
+
+/* Compact layout for sidebar draggable node containers */
+#availableNodesList .telem-header {
+  padding: 10px 10px 6px 10px !important;
+  gap: 6px !important;
+}
+#availableNodesList .telem-device-name {
+  font-size: 0.75rem !important;
+}
+#availableNodesList .telem-aircon-badge {
+  padding: 4px 8px !important;
+  gap: 6px !important;
+}
+#availableNodesList .telem-aircon-state {
+  font-size: 0.65rem !important;
+}
+#availableNodesList .telem-metrics-grid,
+#availableNodesList .telem-stats-grid {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+  width: 100% !important;
+}
+#availableNodesList .telem-schedule-panel {
+  margin-left: 10px !important;
+  margin-right: 10px !important;
+  padding: 4px !important;
+  width: auto !important;
+}
+#availableNodesList .telem-metrics-grid {
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+#availableNodesList .telem-stats-grid {
+  gap: 6px !important;
+}
+#availableNodesList .telem-metric-tile {
+  padding: 6px !important;
+}
+#availableNodesList .telem-stat-tile {
+  padding: 6px !important;
+  gap: 4px !important;
+}
+#availableNodesList .telem-schedule-grid {
+  gap: 4px !important;
+}
+#availableNodesList .telem-schedule-tile {
+  padding: 4px !important;
+}
+#availableNodesList .telem-footer {
+  margin-top: 6px !important;
+  padding: 4px !important;
+}
+#availableNodesList .telem-status-badge {
+  padding: 2px 6px !important;
+  font-size: 0.55rem !important;
+}
+
+/* Dropdown and Context Menu shadow UI fixes */
+.action-menu,
+.context-menu {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  border-color: rgba(226, 232, 240, 0.8) !important;
+}
+
+.action-menu button:hover,
+.context-menu button:hover {
+  box-shadow: none !important;
+}
+
+/* Dark theme overrides */
+.dark ::-webkit-scrollbar-track {
+  background-color: #0b1224 !important;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #10b981 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #34d399 !important;
+}
+
+.dark html, .dark body, .dark aside {
+  scrollbar-color: #10b981 #0b1224 !important;
+}
+
+/* Dark mode context menu border fixes */
+.dark .action-menu,
+.dark .context-menu {
+  background-color: #0d1527 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ==========================================
+   GLOBAL DARK MODE COMPLEMENTARY OVERRIDES
+   ========================================== */
+
+/* 1. Global backgrounds and shell color overrides */
+.dark body, 
+.dark .app-shell, 
+.dark html, 
+.dark main {
+  background-color: #070b19 !important;
+  background-image: none !important;
+  color: #e2e8f0 !important;
+}
+
+/* 2. Title/Heading text color overrides (light colors in dark mode) */
+.dark h1, 
+.dark h2, 
+.dark h3, 
+.dark h4, 
+.dark h5, 
+.dark h6,
+.dark .text-2xl,
+.dark .text-3xl {
+  color: #ffffff !important;
+}
+
+/* 3. Text label color overrides (restores grey hierarchies) */
+.dark .text-gray-100, .dark .dark\:text-gray-100 { color: #f3f4f6 !important; }
+.dark .text-gray-200, .dark .dark\:text-gray-200 { color: #e5e7eb !important; }
+.dark .text-gray-300, .dark .dark\:text-gray-300 { color: #d1d5db !important; }
+.dark .text-gray-400, .dark .dark\:text-gray-400 { color: #9ca3af !important; }
+.dark .text-gray-500, .dark .dark\:text-gray-500 { color: #94a3b8 !important; }
+.dark .text-slate-300, .dark .dark\:text-slate-300 { color: #cbd5e1 !important; }
+.dark .text-slate-400, .dark .dark\:text-slate-400 { color: #94a3b8 !important; }
+.dark .text-slate-500, .dark .dark\:text-slate-500 { color: #64748b !important; }
+.dark .text-gray-800, .dark .dark\:text-gray-800 { color: #e2e8f0 !important; }
+
+/* 4. Core brand color text overrides (vibrant accents in dark mode) */
+.dark .text-cyan-300,
+.dark .dark\:text-cyan-300,
+.dark .text-cyan-400,
+.dark .dark\:text-cyan-400,
+.dark h2.text-cyan-400,
+.dark h3.text-cyan-400,
+.dark h4.text-cyan-400,
+.dark p.text-cyan-400,
+.dark p.text-cyan-300 {
+  color: #22d3ee !important; /* cyan-400 */
+}
+.dark .text-cyan-500,
+.dark .dark\:text-cyan-500 {
+  color: #06b6d4 !important; /* cyan-500 */
+}
+.dark svg.text-cyan-400, 
+.dark .text-cyan-400 svg,
+.dark .dark\:text-cyan-400 svg {
+  color: #22d3ee !important;
+}
+.dark .text-purple-400, .dark .dark\:text-purple-400 {
+  color: #c084fc !important; /* purple-400 */
+}
+.dark .text-emerald-400, .dark .dark\:text-emerald-400 {
+  color: #34d399 !important; /* emerald-400 */
+}
+.dark .text-emerald-500, .dark .dark\:text-emerald-500 {
+  color: #10b981 !important; /* emerald-500 */
+}
+.dark .text-blue-400, .dark .dark\:text-blue-400 {
+  color: #60a5fa !important; /* blue-400 */
+}
+.dark .text-rose-400, .dark .dark\:text-rose-400 {
+  color: #f87171 !important; /* rose-400 */
+}
+.dark .text-rose-500, .dark .dark\:text-rose-500 {
+  color: #f43f5e !important; /* rose-500 */
+}
+
+/* 5. Glass surface, card, and panel overrides */
+.dark .glass-surface, 
+.dark .glass-card, 
+.dark .glass-panel, 
+.dark .rules-table-shell {
+  background-color: rgba(12, 19, 40, 0.72) !important;
+  border: 1px solid rgba(16, 185, 129, 0.25) !important;
+  color: #e2e8f0 !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+.dark .glass-surface.glass-panel {
+  background-color: rgba(12, 19, 40, 0.86) !important;
+}
+.dark .glass-surface .text-slate-400, 
+.dark .glass-surface .text-slate-300, 
+.dark .glass-surface .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+/* 6. Form fields and inputs styling overrides */
+.dark .glass-input, 
+.dark select.glass-input, 
+.dark input.glass-input, 
+.dark textarea.glass-input, 
+.dark select, 
+.dark input {
+  background-color: rgba(7, 11, 25, 0.5) !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  color: #f8fafc !important;
+}
+
+.dark #targetTempInput {
+  background-color: rgba(7, 11, 25, 0.5) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #f8fafc !important;
+}
+
+/* 7. Active sensor button and headers logic */
+.dark a[aria-label="Active Sensors"] {
+  background: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #34d399 !important;
+}
+.dark a[aria-label="Active Sensors"] span, 
+.dark a[aria-label="Active Sensors"] svg {
+  color: #34d399 !important;
+  stroke: #34d399 !important;
+}
+
+/* 8. Specific buttons and highlights inside dashboard */
+.dark #scanPortsBtn {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+.dark #scanPortsBtn:hover {
+  background-color: rgba(16, 185, 129, 0.3) !important;
+}
+.dark button.text-gray-400.hover\:text-white.border-dashed {
+  background-color: rgba(12, 19, 40, 0.4) !important;
+  color: #10b981 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  gap: 4px !important;
+}
+#availableNodesList .telem-schedule-grid {
+  gap: 4px !important;
+}
+#availableNodesList .telem-schedule-tile {
+  padding: 4px !important;
+}
+#availableNodesList .telem-footer {
+  margin-top: 6px !important;
+  padding: 4px !important;
+}
+#availableNodesList .telem-status-badge {
+  padding: 2px 6px !important;
+  font-size: 0.55rem !important;
+}
+
+/* Dropdown and Context Menu shadow UI fixes */
+.action-menu,
+.context-menu {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  border-color: rgba(226, 232, 240, 0.8) !important;
+}
+
+.action-menu button:hover,
+.context-menu button:hover {
+  box-shadow: none !important;
+}
+
+/* Dark theme overrides */
+.dark ::-webkit-scrollbar-track {
+  background-color: #0b1224 !important;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #10b981 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #34d399 !important;
+}
+
+.dark html, .dark body, .dark aside {
+  scrollbar-color: #10b981 #0b1224 !important;
+}
+
+/* Dark mode context menu border fixes */
+.dark .action-menu,
+.dark .context-menu {
+  background-color: #0d1527 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ==========================================
+   GLOBAL DARK MODE COMPLEMENTARY OVERRIDES
+   ========================================== */
+
+/* 1. Global backgrounds and shell color overrides */
+.dark body, 
+.dark .app-shell, 
+.dark html, 
+.dark main {
+  background-color: #070b19 !important;
+  background-image: none !important;
+  color: #e2e8f0 !important;
+}
+
+/* 2. Title/Heading text color overrides (light colors in dark mode) */
+.dark h1, 
+.dark h2, 
+.dark h3, 
+.dark h4, 
+.dark h5, 
+.dark h6,
+.dark .text-2xl,
+.dark .text-3xl {
+  color: #ffffff !important;
+}
+
+/* 3. Text label color overrides (restores grey hierarchies) */
+.dark .text-gray-100, .dark .dark\:text-gray-100 { color: #f3f4f6 !important; }
+.dark .text-gray-200, .dark .dark\:text-gray-200 { color: #e5e7eb !important; }
+.dark .text-gray-300, .dark .dark\:text-gray-300 { color: #d1d5db !important; }
+.dark .text-gray-400, .dark .dark\:text-gray-400 { color: #9ca3af !important; }
+.dark .text-gray-500, .dark .dark\:text-gray-500 { color: #94a3b8 !important; }
+.dark .text-slate-300, .dark .dark\:text-slate-300 { color: #cbd5e1 !important; }
+.dark .text-slate-400, .dark .dark\:text-slate-400 { color: #94a3b8 !important; }
+.dark .text-slate-500, .dark .dark\:text-slate-500 { color: #64748b !important; }
+.dark .text-gray-800, .dark .dark\:text-gray-800 { color: #e2e8f0 !important; }
+
+/* 4. Core brand color text overrides (vibrant accents in dark mode) */
+.dark .text-cyan-300,
+.dark .dark\:text-cyan-300,
+.dark .text-cyan-400,
+.dark .dark\:text-cyan-400,
+.dark h2.text-cyan-400,
+.dark h3.text-cyan-400,
+.dark h4.text-cyan-400,
+.dark p.text-cyan-400,
+.dark p.text-cyan-300 {
+  color: #22d3ee !important; /* cyan-400 */
+}
+.dark .text-cyan-500,
+.dark .dark\:text-cyan-500 {
+  color: #06b6d4 !important; /* cyan-500 */
+}
+.dark svg.text-cyan-400, 
+.dark .text-cyan-400 svg,
+.dark .dark\:text-cyan-400 svg {
+  color: #22d3ee !important;
+}
+.dark .text-purple-400, .dark .dark\:text-purple-400 {
+  color: #c084fc !important; /* purple-400 */
+}
+.dark .text-emerald-400, .dark .dark\:text-emerald-400 {
+  color: #34d399 !important; /* emerald-400 */
+}
+.dark .text-emerald-500, .dark .dark\:text-emerald-500 {
+  color: #10b981 !important; /* emerald-500 */
+}
+.dark .text-blue-400, .dark .dark\:text-blue-400 {
+  color: #60a5fa !important; /* blue-400 */
+}
+.dark .text-rose-400, .dark .dark\:text-rose-400 {
+  color: #f87171 !important; /* rose-400 */
+}
+.dark .text-rose-500, .dark .dark\:text-rose-500 {
+  color: #f43f5e !important; /* rose-500 */
+}
+
+/* 5. Glass surface, card, and panel overrides */
+.dark .glass-surface, 
+.dark .glass-card, 
+.dark .glass-panel, 
+.dark .rules-table-shell {
+  background-color: rgba(12, 19, 40, 0.72) !important;
+  border: 1px solid rgba(16, 185, 129, 0.25) !important;
+  color: #e2e8f0 !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+.dark .glass-surface.glass-panel {
+  background-color: rgba(12, 19, 40, 0.86) !important;
+}
+.dark .glass-surface .text-slate-400, 
+.dark .glass-surface .text-slate-300, 
+.dark .glass-surface .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+/* 6. Form fields and inputs styling overrides */
+.dark .glass-input, 
+.dark select.glass-input, 
+.dark input.glass-input, 
+.dark textarea.glass-input, 
+.dark select, 
+.dark input {
+  background-color: rgba(7, 11, 25, 0.5) !important;
+  border-color: rgba(16, 185, 129, 0.3) !important;
+  color: #f8fafc !important;
+}
+
+.dark #targetTempInput {
+  background-color: rgba(7, 11, 25, 0.5) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #f8fafc !important;
+}
+
+/* 7. Active sensor button and headers logic */
+.dark a[aria-label="Active Sensors"] {
+  background: rgba(16, 185, 129, 0.1) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #34d399 !important;
+}
+.dark a[aria-label="Active Sensors"] span, 
+.dark a[aria-label="Active Sensors"] svg {
+  color: #34d399 !important;
+  stroke: #34d399 !important;
+}
+
+/* 8. Specific buttons and highlights inside dashboard */
+.dark #scanPortsBtn {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+.dark #scanPortsBtn:hover {
+  background-color: rgba(16, 185, 129, 0.3) !important;
+}
+.dark button.text-gray-400.hover\:text-white.border-dashed {
+  background-color: rgba(12, 19, 40, 0.4) !important;
+  color: #10b981 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+}
+.dark button.text-gray-400.hover\:text-white.border-dashed:hover {
+  background-color: rgba(16, 185, 129, 0.1) !important;
+}
+
+/* 9. Metrics value text in dark mode */
+.dark p#nodeCurrentTemp, 
+.dark p#nodeCurrentPressure, 
+.dark p#nodeCurrentBattery, 
+.dark p#nodeCurrentRssi {
+  color: #ffffff !important;
+}
+
+/* 10. Room item card overrides in dark mode */
+.dark .room-item {
+  background: rgba(12, 19, 40, 0.6) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+}
+.dark .room-item:hover {
+  border-color: #10b981 !important;
+}
+.dark .room-item[aria-selected="true"] {
+  background: rgba(16, 185, 129, 0.15) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* 11. Modal card dark mode overrides (prevents white backgrounds and hardcoded white-on-white text) */
+.dark #ruleModal > div,
+.dark #notificationDetailModal > div,
+.dark #messageModal > div,
+.dark #viewMessageModal > div,
+.dark #confirmDeleteModal > div,
+.dark #clearAllModal > div {
+  background-color: #0c1328 !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #e2e8f0 !important;
+}
+
+.dark #ruleModal > div .text-black,
+.dark #notificationDetailModal > div .text-black,
+.dark #messageModal > div .text-black,
+.dark #viewMessageModal > div .text-black,
+.dark #confirmDeleteModal > div .text-black,
+.dark #clearAllModal > div .text-black {
+  color: #e2e8f0 !important;
+}
+
+/* Ensure secondary container backgrounds inside modals are dark */
+.dark #ruleModal > div .bg-white,
+.dark #notificationDetailModal > div .bg-white,
+.dark #messageModal > div .bg-white,
+.dark #viewMessageModal > div .bg-white {
+  background-color: rgba(7, 11, 25, 0.5) !important;
+}
+
+.dark #ruleModal > div .bg-gray-50,
+.dark #notificationDetailModal > div .bg-gray-50,
+.dark #messageModal > div .bg-gray-50,
+.dark #viewMessageModal > div .bg-gray-50 {
+  background-color: rgba(7, 11, 25, 0.3) !important;
+}
+
+/* 12. Rule table and Sched table dark mode overrides */
+.dark .rule-table-row,
+.dark .sched-table-row {
+  background: rgba(12, 19, 40, 0.45) !important;
+  color: #e2e8f0 !important;
+}
+
+.dark .rule-table-row:hover,
+.dark .sched-table-row:hover {
+  background: rgba(16, 185, 129, 0.08) !important;
+}
+
+.dark .rule-table-row td,
+.dark .sched-table-row td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  color: #e2e8f0 !important;
+}
+
+.dark .sched-icon-box {
+  background: rgba(7, 11, 25, 0.6) !important;
+  border-color: rgba(16, 185, 129, 0.25) !important;
+  color: #10b981 !important;
+}
+
+/* 13. Telemetry page location tree wrapper elements in dark mode */
+.dark #roomsList .bg-white,
+.dark #roomsList .bg-gray-50 {
+  background-color: rgba(12, 19, 40, 0.4) !important;
+}
+
+.dark #roomsList .border-gray-200,
+.dark #roomsList .border-gray-100 {
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.dark #roomsList .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark #roomsList .hover\:bg-gray-100:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
 }

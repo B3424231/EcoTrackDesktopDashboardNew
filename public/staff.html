@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maintenance Staff - EcoTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=38">
+  <script src="./js/sidebar.js"></script>
+  <script src="./js/sidebar-loader.js?v=4"></script>
+  <script src="./js/data-schemas.js"></script>
+  <script src="./js/data-logic.js"></script>
+</head>
+
+<body class="app-shell bg-gray-50 dark:bg-[#0a0f1d] transition-colors duration-200">
+  <div class="flex h-screen">
+    <!-- Sidebar will be injected here by sidebar-loader.js -->
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-white dark:bg-[#0c1328] border-b border-gray-200 dark:border-white/5 px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
+        <h2 class="text-2xl font-bold text-[#18392B] dark:text-cyan-400 flex items-center gap-2">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-[#10b981]">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>Maintenance Staff
+        </h2>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-3">
+            <div class="bg-white dark:bg-slate-900 border-[2px] border-[#10b981] dark:border-[#10b981]/40 rounded-full px-4 py-1.5 flex items-center gap-2">
+              <span class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Active</span>
+              <span id="activeCount" class="text-sm font-black text-[#10b981]">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border-[2px] border-[#10b981] dark:border-[#10b981]/40 rounded-full px-4 py-1.5 flex items-center gap-2">
+              <span class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Inactive</span>
+              <span id="inactiveCount" class="text-sm font-black text-red-500">0</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-gray-500 dark:text-gray-400">Total Technicians:</span>
+            <span id="staffCount" class="text-sm font-black text-[#18392B] dark:text-[#64f0b6] bg-emerald-50 dark:bg-emerald-950/20 border-[2px] border-[#10b981] dark:border-[#10b981]/40 px-3 py-1 rounded-full">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT AREA -->
+      <div class="flex-1 overflow-hidden flex flex-col p-4">
+        <!-- FULL WIDTH Staff Table -->
+        <div class="flex-1 bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-2xl overflow-hidden flex flex-col mx-2">
+          <div class="p-4 border-b-[2px] border-[#10b981] dark:border-white/5 flex justify-between items-center bg-white dark:bg-[#0c1328]">
+            <h3 class="text-lg font-bold text-[#18392B] dark:text-cyan-400">Registered Maintenance Staff</h3>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <input type="text" id="staffSearch" placeholder="Search staff..."
+                  class="bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 rounded-lg px-3.5 py-2 text-sm text-gray-800 dark:text-gray-100 font-medium focus:outline-none focus:border-[#10b981] w-52 pl-9 transition-colors placeholder-gray-400">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </div>
+              <select id="staffStatusFilter"
+                class="bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm font-bold text-gray-700 dark:text-gray-200 focus:outline-none focus:border-[#10b981] cursor-pointer transition-colors">
+                <option value="all">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <button id="openRegisterModalBtn"
+                class="px-4 py-2 bg-[#10b981] hover:bg-emerald-400 text-white font-bold text-sm rounded-lg shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 border-0 cursor-pointer">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Register Staff
+              </button>
+            </div>
+          </div>
+
+          <!-- TABLE -->
+          <div class="overflow-y-auto flex-1">
+            <table class="w-full">
+              <thead class="sticky top-0 bg-[#0b291d] dark:bg-[#081a14] text-white dark:text-[#a7f3d0]">
+                <tr class="text-left text-xs font-bold text-white uppercase tracking-wider">
+                  <th class="px-6 py-4">Name</th>
+                  <th class="px-6 py-4">Email</th>
+                  <th class="px-6 py-4">Phone</th>
+                  <th class="px-6 py-4">Status</th>
+                  <th class="px-6 py-4">Created At</th>
+                  <th class="px-6 py-4">Last Active</th>
+                  <th class="px-6 py-4 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody" class="divide-y-[2px] divide-[#10b981] dark:divide-white/5 text-gray-800 dark:text-gray-200 bg-transparent">
+                <!-- Staff rows will be injected here -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- PAGINATION -->
+          <div class="p-4 border-t-[2px] border-[#10b981] dark:border-white/5 flex justify-between items-center bg-white dark:bg-[#0c1328]">
+            <span id="staffPageInfo" class="text-sm font-bold text-gray-600 dark:text-gray-400">Showing 0 of 0</span>
+            <div class="flex gap-2">
+              <button id="staffPrevBtn" disabled
+                class="px-4 py-2 bg-white dark:bg-slate-900 border-[2px] border-[#10b981] dark:border-[#10b981]/40 rounded-lg text-sm font-bold text-[#18392B] dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">Previous</button>
+              <button id="staffNextBtn" disabled
+                class="px-4 py-2 bg-[#0b291d] dark:bg-[#10b981] border-[2px] border-[#10b981] dark:border-[#10b981]/40 rounded-lg text-sm font-bold text-white hover:bg-[#18392B] dark:hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- REGISTER STAFF MODAL -->
+  <div id="registerStaffModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-[9999] p-6">
+    <div class="bg-white dark:bg-[#0c1328] rounded-2xl w-[440px] max-h-[90vh] shadow-2xl border-[2px] border-[#10b981] dark:border-[#10b981]/40 overflow-hidden flex flex-col">
+      <div class="bg-[#0b291d] dark:bg-[#081a14] px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="text-[#10b981]">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="20" y1="8" x2="20" y2="14" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+          </svg>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wide" style="color: #ffffff !important;">Register Maintenance Staff</h3>
+        </div>
+        <button id="closeRegisterModalBtn" class="text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-1.5 rounded-full transition-all border-0 cursor-pointer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto flex-1">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">Full Name</label>
+          <input type="text" id="staffName" placeholder="e.g. Juan Dela Cruz"
+            class="w-full bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#10b981] focus:bg-white dark:focus:bg-slate-950/60 transition-colors placeholder-gray-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">Email Address</label>
+          <input type="email" id="staffEmail" placeholder="e.g. juan@ecotrack.local"
+            class="w-full bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#10b981] focus:bg-white dark:focus:bg-slate-950/60 transition-colors placeholder-gray-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">Phone Number</label>
+          <input type="tel" id="staffPhone" placeholder="e.g. 09171234567"
+            class="w-full bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#10b981] focus:bg-white dark:focus:bg-slate-950/60 transition-colors placeholder-gray-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">Password</label>
+          <input type="password" id="staffPassword" placeholder="••••••••"
+            class="w-full bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#10b981] focus:bg-white dark:focus:bg-slate-950/60 transition-colors placeholder-gray-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">Confirm Password</label>
+          <input type="password" id="staffPasswordConfirm" placeholder="••••••••"
+            class="w-full bg-gray-50 dark:bg-slate-950/40 border-[2px] border-gray-200 dark:border-white/10 text-gray-800 dark:text-gray-100 rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#10b981] focus:bg-white dark:focus:bg-slate-950/60 transition-colors placeholder-gray-400">
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button id="cancelRegisterBtn"
+            class="flex-1 bg-white dark:bg-slate-900 border-[2px] border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-200 font-bold text-sm rounded-lg py-3 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">Cancel</button>
+          <button id="addStaffBtn"
+            class="flex-1 bg-[#10b981] hover:bg-[#059669] text-white font-extrabold text-sm rounded-lg py-3 shadow-lg transition-all border-0 cursor-pointer uppercase tracking-wide flex items-center justify-center gap-2">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Register
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Staff Detail View -->
+  <div id="staffDetailModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-[9999] p-6">
+    <div class="bg-white dark:bg-[#0c1328] rounded-2xl w-[340px] shadow-2xl border-[2px] border-gray-100 dark:border-[#10b981]/40 overflow-hidden flex flex-col">
+      <!-- Top Section: Avatar + Name (centered) -->
+      <div class="pt-8 pb-5 px-6 flex flex-col items-center">
+        <!-- Avatar with green ring -->
+        <div class="relative mb-4">
+          <div class="w-20 h-20 rounded-full border-[3px] border-[#10b981] flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/40 overflow-hidden">
+            <span id="detailAvatar" class="text-2xl font-bold text-[#10b981]">CR</span>
+          </div>
+          <!-- Online indicator dot -->
+          <div id="detailOnlineDot" class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-[#10b981] border-2 border-white dark:border-[#0c1328]"></div>
+        </div>
+        <h4 id="detailName" class="text-lg font-bold text-gray-800 dark:text-white text-center">Carlos Rivera</h4>
+        <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-0.5">Maintenance Technician</p>
+      </div>
+
+      <!-- Green Divider -->
+      <div class="mx-6 h-[2px] bg-gradient-to-r from-transparent via-[#10b981]/60 to-transparent"></div>
+
+      <!-- Info Grid -->
+      <div class="px-6 pt-5 pb-4 space-y-5">
+        <!-- Row 1: Email & Phone -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Email Address</span>
+            <span id="detailEmail" class="block text-sm font-semibold text-gray-700 dark:text-gray-200 truncate">carlos@ecotrack.local</span>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Phone Number</span>
+            <span id="detailPhone" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">09171234567</span>
+          </div>
+        </div>
+
+        <!-- Subtle separator -->
+        <div class="h-px bg-gray-100 dark:bg-white/5"></div>
+
+        <!-- Row 2: Status & Registered -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Account Status</span>
+            <span id="detailStatus" class="block text-sm font-semibold text-[#10b981]">Active</span>
+          </div>
+          <div>
+            <span class="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Registered At</span>
+            <span id="detailCreated" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Jun 15</span>
+          </div>
+        </div>
+
+        <!-- Subtle separator -->
+        <div class="h-px bg-gray-100 dark:bg-white/5"></div>
+
+        <!-- Row 3: Last Active (full width) -->
+        <div>
+          <span class="block text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1">Last Active Timestamp</span>
+          <span id="detailLastActive" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Jul 3, 2026, 04:30 PM</span>
+        </div>
+      </div>
+
+      <!-- Close Button -->
+      <div class="px-6 pb-6 pt-2">
+        <button id="closeDetailModalBtn2" class="w-full bg-[#10b981] hover:bg-[#059669] text-white font-bold text-sm rounded-xl py-3 shadow-lg shadow-emerald-500/20 transition-all duration-200 hover:scale-[1.02] active:scale-95 border-0 cursor-pointer uppercase tracking-widest">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  <div id="deleteStaffModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-[9999]">
+    <div class="bg-white dark:bg-[#0c1328] rounded-2xl p-6 max-w-sm w-[90%] shadow-2xl border-[2px] border-red-200 dark:border-red-800/40 animate-fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/20 flex items-center justify-center">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="text-red-500">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-[#18392B] dark:text-cyan-400">Remove Staff</h3>
+      </div>
+      <p class="text-sm text-gray-600 dark:text-gray-300 mb-6">Are you sure you want to remove <strong id="deleteStaffName" class="text-[#18392B] dark:text-red-400"></strong> from the maintenance staff? This action cannot be undone.</p>
+      <div class="flex gap-3 justify-end">
+        <button id="cancelDeleteBtn" class="px-4 py-2 bg-white dark:bg-slate-900 border border-gray-300 dark:border-white/10 text-gray-700 dark:text-gray-200 rounded-lg font-bold text-sm hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">Cancel</button>
+        <button id="confirmDeleteBtn" class="px-4 py-2 bg-red-500 hover:bg-red-600 dark:bg-red-700 dark:hover:bg-red-600 text-white rounded-lg font-bold text-sm transition-colors border-0 cursor-pointer">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pocketbase/0.26.2/pocketbase.umd.js"></script>
+  <script src="./js/shared.js"></script>
+  <script src="./js/global-notifications.js"></script>
+  <script src="./js/sidebar.js"></script>
+  <script src="./js/staff.js"></script>
+</body>
+
+</html>

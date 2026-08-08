@@ -6,6 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notifications - EcoTrack</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
   <link rel="stylesheet" href="./styles.css?v=38">
   <style>
     @keyframes pulse-wave {
@@ -46,15 +51,15 @@
 
 </head>
 
-<body class="app-shell">
+<body class="app-shell bg-gray-50 dark:bg-[#0a0f1d] transition-colors duration-200">
   <div class="flex h-screen">
     <!-- Sidebar will be injected here by sidebar-loader.js -->
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 flex flex-col overflow-hidden">
       <header
-        class="bg-white border-b-[2px] border-[#10b981] px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
-        <h2 class="text-2xl font-bold text-[#18392B] flex items-center gap-2"><svg viewBox="0 0 24 24" width="24"
+        class="bg-white dark:bg-[#0c1328] border-b-[2px] border-[#10b981] dark:border-[#10b981]/25 px-6 py-4 flex justify-between items-center z-10 shadow-sm relative">
+        <h2 class="text-2xl font-bold text-[#18392B] dark:text-cyan-400 flex items-center gap-2"><svg viewBox="0 0 24 24" width="24"
             height="24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-[#10b981]">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -65,8 +70,8 @@
       <div class="flex-1 flex overflow-hidden gap-4 p-4">
 
         <!-- LEFT PANEL: Room Cabinet -->
-        <div class="w-[280px] bg-white border-[2px] border-[#10b981] rounded-3xl p-6 flex flex-col overflow-hidden shrink-0">
-          <h3 class="text-xl font-bold text-[#18392B] mb-4 flex items-center gap-2"><svg viewBox="0 0 24 24" width="20" fill="none"
+        <div class="w-[280px] bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-3xl p-6 flex flex-col overflow-hidden shrink-0">
+          <h3 class="text-xl font-bold text-[#18392B] dark:text-cyan-400 mb-4 flex items-center gap-2"><svg viewBox="0 0 24 24" width="20" fill="none"
               stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-[#10b981]">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
               <circle cx="12" cy="10" r="3" />
@@ -80,8 +85,8 @@
         <div class="flex-1 flex flex-col overflow-hidden gap-4">
 
           <!-- NODES DISPLAY - Top Section (Wide & Short) -->
-          <div class="bg-white border-[2px] border-[#10b981] rounded-3xl p-6 overflow-hidden shadow-sm">
-            <h3 class="text-xl font-bold text-[#18392B] mb-3 flex items-center gap-2"><svg viewBox="0 0 24 24" width="20"
+          <div class="bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-3xl p-6 overflow-hidden shadow-sm">
+            <h3 class="text-xl font-bold text-[#18392B] dark:text-cyan-400 mb-3 flex items-center gap-2"><svg viewBox="0 0 24 24" width="20"
                 height="20" fill="none" stroke="currentColor" stroke-width="1.5" class="text-[#10b981]">
                 <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" />
                 <path d="M12 12l-8-4.3 8-4.3 8 4.3" />
@@ -94,9 +99,9 @@
           </div>
 
           <!-- NOTIFICATIONS SECTION - Bottom Section -->
-          <div class="flex-1 bg-white border-[2px] border-[#10b981] rounded-3xl overflow-hidden flex flex-col shadow-sm">
+          <div class="flex-1 bg-white dark:bg-[#0c1328]/70 dark:backdrop-blur-md border-[2px] border-[#10b981] dark:border-[#10b981]/25 rounded-3xl overflow-hidden flex flex-col shadow-sm">
             <div class="p-6 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4">
-              <h3 class="text-xl font-bold text-[#18392B] flex items-center gap-2"><svg viewBox="0 0 24 24" width="20"
+              <h3 class="text-xl font-bold text-[#18392B] dark:text-cyan-400 flex items-center gap-2"><svg viewBox="0 0 24 24" width="20"
                   height="20" fill="none" stroke="currentColor" stroke-width="1.5" class="text-[#10b981]">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -104,20 +109,20 @@
               <div class="notification-header-tools flex flex-col sm:flex-row sm:items-center gap-3">
                 <div class="flex gap-2">
                   <button id="notificationFilterAllBtn" type="button" data-filter="all"
-                    class="notification-filter-btn px-6 py-2 rounded-lg text-sm font-bold bg-[#0b291d] text-white transition-colors">
+                    class="notification-filter-btn px-6 py-2 rounded-lg text-sm font-bold bg-[#0b291d] dark:bg-[#10b981] text-white transition-colors cursor-pointer border-0">
                     All
                   </button>
                   <button id="notificationFilterUnreadBtn" type="button" data-filter="unread"
-                    class="notification-filter-btn px-6 py-2 rounded-lg text-sm font-bold bg-white border-[2px] border-[#10b981] text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition-colors">
-                    Unread <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    class="notification-filter-btn px-6 py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-900 border-[2px] border-[#10b981] dark:border-[#10b981]/40 text-gray-700 dark:text-gray-200 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                    Unread <span id="unreadFilterDot" class="w-1.5 h-1.5 rounded-full bg-red-500 hidden"></span>
                   </button>
                   <button id="notificationFilterReadBtn" type="button" data-filter="read"
-                    class="notification-filter-btn px-6 py-2 rounded-lg text-sm font-bold bg-white border-[2px] border-[#10b981] text-gray-700 hover:bg-gray-50 transition-colors">
+                    class="notification-filter-btn px-6 py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-900 border-[2px] border-[#10b981] dark:border-[#10b981]/40 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
                     Read
                   </button>
                 </div>
                 <button id="clearAllMessagesBtn"
-                  class="flex items-center gap-2 px-6 py-2 text-sm font-bold transition-colors bg-white border border-red-500 text-red-500 rounded-lg hover:bg-red-50">
+                  class="flex items-center gap-2 px-6 py-2 text-sm font-bold transition-colors bg-white dark:bg-slate-900 border border-red-500 dark:border-red-800/40 text-red-500 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-slate-800/20 cursor-pointer">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75">
                     <path d="M3 6h18" />
                     <path d="M8 6V4h8v2" />
@@ -129,11 +134,11 @@
             </div>
 
             <!-- Notifications Content: Messages Table (Full Width) -->
-            <div id="messagesTableContainer" class="flex-1 flex flex-col overflow-hidden mx-6 mb-6 rounded-2xl border-[2px] border-[#10b981]">
+            <div id="messagesTableContainer" class="flex-1 flex flex-col overflow-hidden mx-6 mb-6 rounded-2xl border-[2px] border-[#10b981] dark:border-[#10b981]/20">
               <div class="overflow-y-auto flex-1">
                 <table class="w-full notifications-table">
-                  <thead class="sticky top-0 bg-[#0b291d]">
-                    <tr class="text-left text-xs font-bold text-white uppercase tracking-wider">
+                  <thead class="sticky top-0 bg-[#0b291d] dark:bg-[#081a14]">
+                    <tr class="text-left text-xs font-bold text-white dark:text-[#a7f3d0] uppercase tracking-wider">
                       <th class="px-6 py-4">Time</th>
                       <th class="px-6 py-4">Date</th>
                       <th class="px-6 py-4 whitespace-nowrap">AC Sensors</th>
@@ -143,7 +148,7 @@
                       <th class="px-6 py-4">Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="messagesTableBody" class="divide-y-[2px] divide-[#10b981]">
+                  <tbody id="messagesTableBody" class="divide-y-[2px] divide-[#10b981] dark:divide-white/5 text-gray-800 dark:text-gray-200 bg-transparent">
                     <tr class="text-sm text-gray-500">
                       <td colspan="5" class="px-4 py-3 text-center">No messages scheduled</td>
                     </tr>
@@ -161,28 +166,28 @@
   <div id="messageModal"
     style="display: none; position: fixed; inset: 0; background-color: rgba(7, 13, 26, 0.72); z-index: 50;"
     class="flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border-2 border-[#10b981] shadow-2xl w-full max-w-2xl p-6">
+    <div class="bg-white dark:bg-[#0c1328] rounded-2xl border-2 border-[#10b981] dark:border-[#10b981]/40 shadow-2xl w-full max-w-2xl p-6">
       <div class="flex justify-between items-center mb-4">
-        <h3 class="text-xl font-bold text-[#18392B] flex items-center gap-2"><svg viewBox="0 0 24 24" width="20"
+        <h3 class="text-xl font-bold text-[#18392B] dark:text-cyan-400 flex items-center gap-2"><svg viewBox="0 0 24 24" width="20"
             height="20" fill="none" stroke="currentColor" stroke-width="1.5" class="text-[#10b981]">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>Add Message</h3>
-        <button id="closeMessageModal" class="text-gray-400 hover:text-white text-xl">✕</button>
+        <button id="closeMessageModal" class="text-gray-400 hover:text-black dark:hover:text-white text-xl border-0 bg-transparent cursor-pointer">✕</button>
       </div>
 
       <!-- Time & Date Input -->
       <div class="mb-4 grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-sm font-semibold text-gray-300 mb-2"><svg viewBox="0 0 24 24" width="14" height="14"
+          <label class="block text-sm font-semibold text-[#18392B] dark:text-gray-300 mb-2"><svg viewBox="0 0 24 24" width="14" height="14"
               fill="none" stroke="currentColor" stroke-width="1.5" class="inline mr-1">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>Send Time</label>
           <input type="time" id="messageTime"
-            class="w-full px-3 py-2 glass-input rounded text-gray-100">
+            class="w-full px-3 py-2 glass-input rounded text-black dark:text-gray-100 font-semibold bg-white dark:bg-slate-950/40 border border-gray-200 dark:border-white/10">
         </div>
         <div>
-          <label class="block text-sm font-semibold text-gray-300 mb-2"><svg viewBox="0 0 24 24" width="14" height="14"
+          <label class="block text-sm font-semibold text-[#18392B] dark:text-gray-300 mb-2"><svg viewBox="0 0 24 24" width="14" height="14"
               fill="none" stroke="currentColor" stroke-width="1.5" class="inline mr-1">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
               <line x1="16" y1="2" x2="16" y2="6" />
@@ -190,29 +195,29 @@
               <line x1="3" y1="10" x2="21" y2="10" />
             </svg>Send Date</label>
           <input type="date" id="messageDate"
-            class="w-full px-3 py-2 glass-input rounded text-gray-100">
+            class="w-full px-3 py-2 glass-input rounded text-black dark:text-gray-100 font-semibold bg-white dark:bg-slate-950/40 border border-gray-200 dark:border-white/10">
         </div>
       </div>
 
       <!-- Message Input -->
       <div class="mb-6">
-        <label class="block text-sm font-semibold text-gray-300 mb-2"><svg viewBox="0 0 24 24" width="14" height="14"
+        <label class="block text-sm font-semibold text-[#18392B] dark:text-gray-300 mb-2"><svg viewBox="0 0 24 24" width="14" height="14"
             fill="none" stroke="currentColor" stroke-width="1.5" class="inline mr-1">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>Message Content</label>
         <textarea id="composerMessageInput" placeholder="Type your message here..."
-          class="w-full h-32 p-3 glass-input rounded text-gray-300 placeholder-gray-500 resize-none"></textarea>
+          class="w-full h-32 p-3 glass-input rounded text-black dark:text-gray-100 placeholder-gray-400 resize-none font-medium bg-white dark:bg-slate-950/40 border border-gray-200 dark:border-white/10"></textarea>
       </div>
 
       <!-- Buttons -->
       <div class="flex gap-3">
         <button id="autoSendBtn"
-          class="flex-1 px-4 py-2 btn-accent rounded text-sm font-semibold transition-colors">
+          class="flex-1 px-4 py-2 btn-accent rounded text-sm font-semibold transition-colors border-0 cursor-pointer">
           ✓ Add Message
         </button>
         <button id="closeMessageModalBtn"
-          class="flex-1 px-4 py-2 btn-glass rounded text-sm font-semibold transition-colors">
+          class="flex-1 px-4 py-2 btn-glass rounded text-sm font-semibold transition-colors dark:bg-slate-900 dark:text-gray-200 dark:border-white/10 cursor-pointer">
           Cancel
         </button>
       </div>
@@ -223,10 +228,10 @@
   <div id="viewMessageModal"
     style="display: none; position: fixed; inset: 0; background-color: rgba(7, 13, 26, 0.72); z-index: 50;"
     class="flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
-    <div class="bg-white rounded-[24px] shadow-2xl border-[2px] border-[#10b981] w-full max-w-2xl p-8 transform transition-all">
+    <div class="bg-white dark:bg-[#0c1328] rounded-[24px] shadow-2xl border-[2px] border-[#10b981] dark:border-[#10b981]/40 w-full max-w-2xl p-8 transform transition-all">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-2xl font-black text-[#18392B] flex items-center gap-3">
-          <div class="p-2 bg-[#10b981]/10 rounded-xl text-[#10b981]">
+        <h3 class="text-2xl font-black text-[#18392B] dark:text-cyan-400 flex items-center gap-3">
+          <div class="p-2 bg-[#10b981]/10 dark:bg-[#081a14] rounded-xl text-[#10b981]">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -234,7 +239,7 @@
           </div>
           Message Details
         </h3>
-        <button id="closeViewMessageModal" class="text-gray-400 hover:text-[#ef4444] bg-gray-50 hover:bg-red-50 p-2 rounded-full transition-colors">
+        <button id="closeViewMessageModal" class="text-gray-400 hover:text-[#ef4444] dark:hover:text-red-400 bg-gray-50 dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/20 p-2 rounded-full border border-gray-200 dark:border-white/5 transition-colors cursor-pointer">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
@@ -261,7 +266,7 @@
   <div id="globalNotificationDialog"
     style="display: none; position: fixed; top: 0; left: 0; right: 0; background-color: rgba(7, 13, 26, 0.72); z-index: 9999; padding: 1rem; justify-content: center; align-items: flex-start;"
     class="flex flex-col">
-    <div class="bg-white border-2 border-[#10b981] rounded-2xl shadow-2xl p-6 w-full max-w-md">
+    <div class="bg-white dark:bg-[#0c1328] border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-2xl shadow-2xl p-6 w-full max-w-md">
       <div class="flex items-center gap-3 mb-4">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"
           class="text-red-500">
@@ -273,11 +278,11 @@
       <p id="globalNotificationMessage" class="text-gray-300 mb-6">A scheduled message has been triggered.</p>
       <div class="flex gap-3">
         <button id="goToNotificationsBtn"
-          class="flex-1 px-4 py-2 btn-accent rounded text-sm font-semibold transition-colors">
+          class="flex-1 px-4 py-2 btn-accent rounded text-sm font-semibold transition-colors border-0 cursor-pointer">
           View Notifications
         </button>
         <button id="dismissNotificationBtn"
-          class="flex-1 px-4 py-2 btn-glass rounded text-sm font-semibold transition-colors">
+          class="flex-1 px-4 py-2 btn-glass rounded text-sm font-semibold transition-colors dark:bg-slate-900 dark:text-gray-200 dark:border-white/10 cursor-pointer">
           Dismiss
         </button>
       </div>
@@ -287,31 +292,31 @@
   <!-- MODAL: Confirm Deletion -->
   <div id="confirmDeleteModal"
     class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 transition-opacity duration-200">
-    <div class="bg-white border-2 border-[#10b981] rounded-2xl shadow-2xl p-6 w-full max-w-sm transform transition-all duration-200 scale-100">
+    <div class="bg-white dark:bg-[#0c1328] border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm transform transition-all duration-200 scale-100">
       <!-- Icon -->
       <div class="flex justify-center mb-4">
-        <div class="p-3 bg-red-500/20 rounded-full">
+        <div class="p-3 bg-red-500/10 rounded-full">
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"
-            class="text-red-400">
+            class="text-red-500">
             <path d="M12 9v2m0 4v2m-9-9h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
             <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0" />
           </svg>
         </div>
       </div>
       <!-- Title -->
-      <h3 class="text-xl font-bold text-white text-center mb-2">Confirm Deletion</h3>
+      <h3 class="text-xl font-bold text-[#18392B] dark:text-cyan-400 text-center mb-2">Confirm Deletion</h3>
       <!-- Message -->
-      <p id="deleteConfirmMessage" class="text-gray-300 text-center text-sm mb-6">
+      <p id="deleteConfirmMessage" class="text-gray-600 dark:text-gray-300 text-center text-sm mb-6">
         Are you sure you want to delete this message? This action cannot be undone.
       </p>
       <!-- Buttons -->
       <div class="flex gap-3">
         <button id="confirmDeleteBtn"
-          class="flex-1 px-4 py-2.5 bg-rose-500/20 border border-rose-400/40 text-rose-100 rounded-lg text-sm font-semibold transition-all duration-200">
+          class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all border-0 cursor-pointer">
           Delete Message
         </button>
         <button id="cancelDeleteBtn"
-          class="flex-1 px-4 py-2.5 btn-glass rounded-lg text-sm font-semibold transition-colors duration-200">
+          class="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-slate-900 hover:bg-gray-200 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200 font-bold border border-gray-200 dark:border-white/10 rounded-xl transition-all cursor-pointer">
           Cancel
         </button>
       </div>
@@ -321,23 +326,23 @@
   <!-- MODAL: Clear All Notifications Confirmation -->
   <div id="clearAllModal"
     class="hidden fixed inset-0 bg-black/20 backdrop-blur-sm z-[100] flex items-center justify-center p-4 transition-opacity duration-200">
-    <div class="bg-white border-2 border-[#10b981] rounded-2xl shadow-2xl p-6 w-full max-w-sm transform transition-all duration-200 scale-100">
+    <div class="bg-white dark:bg-[#0c1328] border-2 border-[#10b981] dark:border-[#10b981]/40 rounded-2xl shadow-2xl p-6 w-full max-w-sm transform transition-all duration-200 scale-100">
       <div class="flex items-center gap-3 mb-4">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-yellow-500">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-600">
           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
           <line x1="12" y1="9" x2="12" y2="13"></line>
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
-        <h3 class="text-xl font-bold text-yellow-500">Clear All Notifications</h3>
+        <h3 class="text-xl font-bold text-amber-600">Clear All Notifications</h3>
       </div>
-      <p class="text-gray-200 text-sm mb-6">Are you sure you want to clear all notifications for this room? This action cannot be undone.</p>
+      <p class="text-gray-600 dark:text-gray-300 text-sm mb-6">Are you sure you want to clear all notifications for this room? This action cannot be undone.</p>
       <div class="flex gap-3">
         <button id="confirmClearAllBtn"
-          class="flex-1 px-4 py-2.5 bg-red-900/40 border border-red-500/50 text-white font-semibold rounded-md hover:bg-red-900/60 transition-colors">
+          class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all border-0 cursor-pointer">
           Clear All
         </button>
         <button id="cancelClearAllBtn"
-          class="flex-1 px-4 py-2.5 bg-slate-800 border border-slate-600 text-white font-semibold rounded-md hover:bg-slate-700 transition-colors">
+          class="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-slate-900 hover:bg-gray-200 dark:hover:bg-slate-800 text-gray-700 dark:text-gray-200 font-bold border border-gray-200 dark:border-white/10 rounded-xl transition-all cursor-pointer">
           Cancel
         </button>
       </div>

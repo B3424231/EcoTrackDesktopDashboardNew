@@ -6,7 +6,8 @@ function initializeSidebar() {
   const navLinks = document.querySelectorAll('.nav-link');
   navLinks.forEach(link => {
     const href = link.getAttribute('href');
-    const hrefFile = (href || '').split('/').pop().toLowerCase();
+    let hrefFile = (href || '').split('/').pop().toLowerCase();
+    hrefFile = hrefFile.split('?')[0].split('#')[0];
     
     // Determine if this is the active link
     const isActive = currentFile && hrefFile === currentFile;
@@ -19,12 +20,14 @@ function initializeSidebar() {
     }
 
     link.addEventListener('click', (e) => {
-      if (!href || hrefFile === currentFile) return;
+      const targetFile = (href || '').split('/').pop().toLowerCase().split('?')[0].split('#')[0];
+      if (!href || targetFile === currentFile) return;
       e.preventDefault();
       window.location.href = href;
     });
   });
 }
+
 // ===== SIDEBAR TOGGLE FUNCTIONALITY =====
 function initializeSidebarToggle() {
   const sidebar = document.getElementById('sidebar');

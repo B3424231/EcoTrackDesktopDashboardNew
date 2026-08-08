@@ -1096,7 +1096,7 @@ function renderHierarchy() {
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           <polyline points="9 22 9 12 15 12 15 22" />
         </svg>
-        <span class="font-bold text-[#18392B] text-sm">${building.name}</span>
+        <span class="font-bold text-[#18392B] dark:text-cyan-400 text-sm">${building.name}</span>
       </div>
       <button class="add-floor-btn p-1 bg-emerald-500/20 hover:bg-emerald-500/40 rounded text-[#10b981]" title="Add Floor">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
@@ -1113,7 +1113,7 @@ function renderHierarchy() {
     });
     
     const floorsContainer = document.createElement('div');
-    floorsContainer.className = 'bg-white border-x border-b border-gray-200 rounded-b p-2 flex flex-col gap-2';
+    floorsContainer.className = 'bg-white dark:bg-[#0c1328]/40 border-x border-b border-gray-200 dark:border-white/5 rounded-b p-2 flex flex-col gap-2';
     
     // Toggle building
     bHeader.addEventListener('click', () => {
@@ -1165,12 +1165,12 @@ function renderHierarchy() {
     
     myFloors.forEach(floor => {
       const fDiv = document.createElement('div');
-      fDiv.className = 'border border-gray-100 rounded bg-gray-50';
+      fDiv.className = 'border border-gray-100 dark:border-white/5 rounded bg-gray-50 dark:bg-slate-900/60';
       
       const fHeader = document.createElement('div');
-      fHeader.className = 'flex items-center justify-between px-2 py-1 border-b border-gray-100 cursor-pointer hover:bg-gray-100';
+      fHeader.className = 'flex items-center justify-between px-2 py-1 border-b border-gray-100 dark:border-white/5 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800';
       fHeader.innerHTML = `
-        <span class="text-xs font-semibold text-gray-700 flex items-center gap-1">
+        <span class="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-1">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
              <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
              <line x1="4" y1="12" x2="20" y2="12" />
@@ -1360,7 +1360,8 @@ async function updateRoomInDB(roomId, name, limit) {
   updateRoomNodeCount(roomId);
 
   if (selectedRoomId === roomId) {
-    document.getElementById('nodeInterfaceTitle').textContent = `🔌 ${name}`;
+    const plugSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400 shrink-0"><path d="M12 17v5M9 8h6M18 11V9a4 4 0 0 0-4-4h-4a4 4 0 0 0-4 4v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9 2v3M15 2v3"/></svg>`;
+    document.getElementById('nodeInterfaceTitle').innerHTML = `${plugSvg}${name}`;
   }
 
   try {
@@ -1517,16 +1518,16 @@ function selectRoomById(roomId) {
 
   // Remove previous selection
   document.querySelectorAll('.room-item').forEach(item => {
-    item.classList.remove('border-[2px]', 'border-[#10b981]', 'shadow-md', 'bg-emerald-50');
+    item.classList.remove('border-[2px]', 'border-[#10b981]', 'shadow-md', 'bg-emerald-50', 'dark:border-[#10b981]', 'dark:bg-emerald-950/20');
     item.setAttribute('aria-selected', 'false');
-    item.classList.add('border-gray-200');
+    item.classList.add('border-gray-200', 'dark:border-white/10');
   });
 
   // Add selection to clicked room
   const roomElement = document.querySelector(`[data-room="${roomId}"]`);
   if (roomElement) {
-    roomElement.classList.remove('border-gray-200');
-    roomElement.classList.add('border-[2px]', 'border-[#10b981]', 'shadow-md', 'bg-emerald-50');
+    roomElement.classList.remove('border-gray-200', 'dark:border-white/10');
+    roomElement.classList.add('border-[2px]', 'border-[#10b981]', 'shadow-md', 'bg-emerald-50', 'dark:border-[#10b981]', 'dark:bg-emerald-950/20');
     roomElement.setAttribute('aria-selected', 'true');
   }
 
@@ -1534,7 +1535,8 @@ function selectRoomById(roomId) {
   selectedRoomId = roomId;
 
   // Update Node Interface title with selected room name
-  document.getElementById('nodeInterfaceTitle').textContent = `🔌 ${room.name}`;
+  const plugSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400 shrink-0"><path d="M12 17v5M9 8h6M18 11V9a4 4 0 0 0-4-4h-4a4 4 0 0 0-4 4v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9 2v3M15 2v3"/></svg>`;
+  document.getElementById('nodeInterfaceTitle').innerHTML = `${plugSvg}${room.name}`;
 
   // Load nodes for this room in the interface
   loadRoomNodes(selectedRoomId);
@@ -2170,12 +2172,13 @@ function createPlacedNodeCard(nodeOrNodeId, maybeId) {
     document.body.appendChild(contextMenu);
     
     // Handle remove
-    contextMenu.querySelector('.remove-node-btn').addEventListener('click', () => {
+    contextMenu.querySelector('.remove-node-btn').addEventListener('click', async () => {
       if (selectedRoomId && rooms[selectedRoomId]) {
         rooms[selectedRoomId].nodes = rooms[selectedRoomId].nodes.filter(n => n.id !== nodeId);
         updateRoomNodeCount(selectedRoomId);
         saveRoomToDB(selectedRoomId);
       }
+
       card.remove();
       contextMenu.remove();
       

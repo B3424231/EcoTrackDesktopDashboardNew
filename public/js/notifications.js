@@ -1,6 +1,7 @@
 // ===== NOTIFICATIONS PAGE LOGIC =====
 
 const pb = new PocketBase('http://127.0.0.1:8090');
+const notificationReadStateKey = 'ecoTrackNotificationReadState';
 
 let selectedRoomId = null;
 let messages = [];
@@ -12,11 +13,18 @@ let rooms = {};
 let currentViewMessageId = null;
 let currentNotificationFilter = 'all';
 let pendingDeleteMessageId = null;
+let isInitializing = false;
 
 async function setupNotificationsPage() {
-  await initializeNotifications();
-  if (typeof resetNotificationCount === 'function') {
-    resetNotificationCount();
+  if (isInitializing) return;
+  isInitializing = true;
+  try {
+    await initializeNotifications();
+    if (typeof resetNotificationCount === 'function') {
+      resetNotificationCount();
+    }
+  } finally {
+    isInitializing = false;
   }
 }
 
@@ -34,11 +42,22 @@ window.addEventListener('page:init', () => {
 });
 
 async function initializeNotifications() {
-  // Load messages from PocketBase FIRST so messages[] is populated before selectRoom fires
+  // Load rooms from PocketBase first
+  await loadRooms();
+
+  // Load messages from PocketBase/mock fallback
   await loadMockMessages();
 
-  // Load rooms from PocketBase
-  await loadRooms();
+  // Auto-select the room with unread notifications, or the first room
+  const roomWithUnread = Object.values(rooms).find(r => 
+    messages.some(m => m.room === r.id && !m.read && m.triggered)
+  );
+
+  if (roomWithUnread) {
+    selectRoom(roomWithUnread);
+  } else if (Object.keys(rooms).length > 0) {
+    selectRoom(Object.values(rooms)[0]);
+  }
   
   // Setup event listeners
   const refreshBtn = document.getElementById('refreshBtn');
@@ -146,15 +165,15 @@ document.addEventListener('click', (e) => {
 async function loadRooms() {
   const roomsList = document.getElementById('roomsList');
   
-  rooms = {};
-  buildings = {};
-  floors = {};
-  
   try {
     const roomRecords = await pb.collection('rooms').getFullList({ sort: 'created' });
     const floorRecords = await pb.collection('floors').getFullList({ sort: 'created' });
     const buildingRecords = await pb.collection('buildings').getFullList({ sort: 'created' });
     const nodeRecords = await pb.collection('nodes').getFullList();
+    
+    rooms = {};
+    buildings = {};
+    floors = {};
     
     buildingRecords.forEach(b => buildings[b.id] = b);
     floorRecords.forEach(f => floors[f.id] = f);
@@ -180,17 +199,6 @@ async function loadRooms() {
   }
   
   renderHierarchy();
-  
-  // Auto-select the room with unread notifications, or the first room
-  const roomWithUnread = Object.values(rooms).find(r => 
-    messages.some(m => m.room === r.id && !m.read && m.triggered)
-  );
-
-  if (roomWithUnread) {
-    selectRoom(roomWithUnread);
-  } else if (Object.keys(rooms).length > 0) {
-    selectRoom(Object.values(rooms)[0]);
-  }
 }
 
 function renderHierarchy() {
@@ -219,34 +227,34 @@ function renderHierarchy() {
     bDiv.className = 'mb-2';
     
     const bHeader = document.createElement('div');
-    bHeader.className = 'flex items-center gap-2 bg-[#10b981]/10 px-3 py-2 rounded-t border-b border-[#10b981]/30 cursor-pointer hover:bg-[#10b981]/20 transition-colors';
+    bHeader.className = 'flex items-center gap-2 bg-[#10b981]/10 px-3 py-2 rounded-t border-b border-[#10b981]/30 dark:border-[#10b981]/20 cursor-pointer hover:bg-[#10b981]/20 transition-colors';
     bHeader.innerHTML = `
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="text-[#10b981]">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
         <polyline points="9 22 9 12 15 12 15 22" />
       </svg>
-      <span class="font-bold text-[#18392B] text-sm">${building.name}</span>
+      <span class="font-bold text-[#18392B] dark:text-[#a7f3d0] text-sm">${building.name}</span>
     `;
     
     const floorsContainer = document.createElement('div');
-    floorsContainer.className = 'bg-white border-x border-b border-gray-200 rounded-b p-2 flex flex-col gap-2';
+    floorsContainer.className = 'bg-white dark:bg-slate-900 border-x border-b border-gray-200 dark:border-white/5 rounded-b p-2 flex flex-col gap-2';
     
     bHeader.addEventListener('click', () => {
       floorsContainer.style.display = floorsContainer.style.display === 'none' ? 'flex' : 'none';
     });
     
     const myFloors = buildingFloors[building.id] || [];
-    if (myFloors.length === 0) floorsContainer.innerHTML = '<div class="text-xs text-gray-400 p-2 text-center">No floors</div>';
+    if (myFloors.length === 0) floorsContainer.innerHTML = '<div class="text-xs text-gray-400 dark:text-gray-500 p-2 text-center">No floors</div>';
     
     myFloors.forEach(floor => {
       const fDiv = document.createElement('div');
-      fDiv.className = 'border border-gray-100 rounded bg-gray-50';
+      fDiv.className = 'border border-gray-100 dark:border-white/5 rounded bg-gray-50 dark:bg-slate-950/40';
       
       const fHeader = document.createElement('div');
-      fHeader.className = 'flex items-center px-2 py-1 border-b border-gray-100 cursor-pointer hover:bg-gray-100';
+      fHeader.className = 'flex items-center px-2 py-1 border-b border-gray-100 dark:border-white/5 cursor-pointer hover:bg-gray-100 dark:hover:bg-slate-800/60';
       fHeader.innerHTML = `
-        <span class="text-xs font-semibold text-gray-700 flex items-center gap-1">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
+        <span class="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-1">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400 dark:text-gray-500">
              <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
              <line x1="4" y1="12" x2="20" y2="12" />
           </svg>${floor.name}
@@ -261,25 +269,25 @@ function renderHierarchy() {
       });
       
       const myRooms = floorRooms[floor.id] || [];
-      if (myRooms.length === 0) roomsContainer.innerHTML = '<div class="text-[10px] text-gray-400 p-1 text-center">No rooms</div>';
+      if (myRooms.length === 0) roomsContainer.innerHTML = '<div class="text-[10px] text-gray-400 dark:text-gray-500 p-1 text-center">No rooms</div>';
       
       myRooms.forEach(room => {
         const roomItem = document.createElement('div');
         const occupancy = room.nodeLimit > 0 ? Math.min((room.nodes.length / room.nodeLimit) * 100, 100) : 0;
-        roomItem.className = 'room-item bg-white border border-gray-200 p-2 rounded cursor-pointer relative hover:border-[#10b981] transition-colors';
+        roomItem.className = 'room-item bg-white dark:bg-slate-900 border border-gray-200 dark:border-white/5 p-2 rounded cursor-pointer relative hover:border-[#10b981] transition-colors';
         roomItem.setAttribute('data-room', room.id);
         roomItem.innerHTML = `
           <span id="roomBadge-${room.id}" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[9px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-sm z-10">0</span>
           <div class="flex items-center gap-2 mb-1">
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-[#18392B] truncate">${room.name}</p>
+              <p class="text-xs font-bold text-[#18392B] dark:text-[#a7f3d0] truncate">${room.name}</p>
             </div>
             <div class="text-right shrink-0">
-              <p class="text-[8px] uppercase font-bold text-gray-400">Nodes</p>
-              <p class="text-[10px] font-bold text-[#18392B]">${room.nodes.length}/${room.nodeLimit}</p>
+              <p class="text-[8px] uppercase font-bold text-gray-400 dark:text-gray-500">Nodes</p>
+              <p class="text-[10px] font-bold text-[#18392B] dark:text-emerald-400">${room.nodes.length}/${room.nodeLimit}</p>
             </div>
           </div>
-          <div class="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+          <div class="h-1.5 w-full bg-gray-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div class="h-full bg-[#10b981] rounded-full" style="width: ${occupancy}%;"></div>
           </div>
         `;
@@ -308,15 +316,15 @@ function selectRoom(room) {
   
   // Update selection styling
   document.querySelectorAll('.room-item').forEach(item => {
-    item.classList.remove('border-[#18392B]', 'bg-green-50', 'shadow-md');
-    item.classList.add('border-[#10b981]', 'bg-white');
+    item.classList.remove('border-[#18392B]', 'bg-green-50', 'shadow-md', 'dark:border-[#10b981]', 'dark:bg-emerald-950/20');
+    item.classList.add('border-[#10b981]', 'bg-white', 'dark:border-white/10', 'dark:bg-slate-900/60');
     item.setAttribute('aria-selected', 'false');
   });
   
   const roomEl = document.querySelector(`[data-room="${resolvedRoom.id}"]`);
   if (roomEl) {
-    roomEl.classList.remove('border-[#10b981]', 'bg-white');
-    roomEl.classList.add('border-[#18392B]', 'bg-green-50', 'shadow-md');
+    roomEl.classList.remove('border-[#10b981]', 'bg-white', 'dark:border-white/10', 'dark:bg-slate-900/60');
+    roomEl.classList.add('border-[#18392B]', 'bg-green-50', 'shadow-md', 'dark:border-[#10b981]', 'dark:bg-emerald-950/20');
     roomEl.setAttribute('aria-selected', 'true');
   }
   
@@ -336,16 +344,23 @@ function selectRoom(room) {
   pb.collection('notifications').getFullList({ sort: '-created' })
     .then(records => {
       const readState = loadReadStateMap();
-      const freshMessages = records.map(r => ({
-        pbId: r.id,
-        id: r.id,
-        time: r.time,
-        date: r.date,
-        content: r.content,
-        room: String(r.room_id || r.roomId || r.room || '').trim(),
-        triggered: r.triggered,
-        read: Boolean(readState[r.id]),
-      }));
+      const freshMessages = records.map(r => {
+        let roomId = String(r.room_id || r.roomId || r.room || '').trim();
+        if (!roomId || !rooms[roomId]) {
+          const firstRoomId = Object.keys(rooms)[0];
+          if (firstRoomId) roomId = firstRoomId;
+        }
+        return {
+          pbId: r.id,
+          id: r.id,
+          time: r.time,
+          date: r.date,
+          content: r.content,
+          room: roomId,
+          triggered: r.triggered,
+          read: Boolean(readState[r.id] || readState[r.pbId] || readState[String(r.pbId || r.id_internal || r.id || '')]),
+        };
+      });
       // Only update if something changed so we don't flicker unnecessarily
       if (JSON.stringify(freshMessages.map(m => m.id + m.triggered + m.read))
           !== JSON.stringify(messages.map(m => m.id + m.triggered + m.read))) {
@@ -362,16 +377,23 @@ async function loadMockMessages() {
   // Load messages from PocketBase strictly without mock data
   try {
     const records = await pb.collection('notifications').getFullList({ sort: '-created' });
-    messages = records.map(r => ({
-      pbId: r.id,
-      id: r.id,
-      time: r.time,
-      date: r.date,
-      content: r.content,
-      room: String(r.room_id || r.roomId || r.room || '').trim(),
-      triggered: r.triggered,
-      read: Boolean(readState[r.id]),
-    }));
+    messages = records.map(r => {
+      let roomId = String(r.room_id || r.roomId || r.room || '').trim();
+      if (!roomId || !rooms[roomId]) {
+        const firstRoomId = Object.keys(rooms)[0];
+        if (firstRoomId) roomId = firstRoomId;
+      }
+      return {
+        pbId: r.id,
+        id: r.id,
+        time: r.time,
+        date: r.date,
+        content: r.content,
+        room: roomId,
+        triggered: r.triggered,
+        read: Boolean(readState[r.id] || readState[r.pbId] || readState[String(r.pbId || r.id_internal || r.id || '')]),
+      };
+    });
   } catch (error) {
     console.warn('PocketBase load error (notifications):', error);
     messages = [];
@@ -526,8 +548,8 @@ async function displayRoomNodes(room) {
     const gaugeSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="mb-0.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
 
     const nodeCard = document.createElement('div');
-    nodeCard.className = 'selected-node-card bg-white rounded-2xl p-4 flex-shrink-0 w-[20rem] border-[2px] border-[#10b981] shadow-sm';
-    let signalColorClassUpdated = signalBars >= 3 ? 'text-gray-800' : 'text-gray-500';
+    nodeCard.className = 'selected-node-card bg-white dark:bg-slate-900 rounded-2xl p-4 flex-shrink-0 w-[20rem] border-[2px] border-[#10b981] dark:border-[#10b981]/25 shadow-sm';
+    let signalColorClassUpdated = signalBars >= 3 ? 'text-gray-800 dark:text-gray-200' : 'text-gray-500 dark:text-gray-500';
     nodeCard.innerHTML = `
       <div class="flex items-center justify-between mb-1">
         <div class="text-[10px] uppercase tracking-widest text-[#10b981] font-bold">Selected Sensor</div>
@@ -546,32 +568,32 @@ async function displayRoomNodes(room) {
               <rect x="21" y="5" width="2.5" height="6" rx="1" fill="#10b981"/>
               <rect x="2.5" y="3" width="${Math.min(batteryPercent, 100) * 0.16}" height="10" rx="1.5" fill="#10b981"/>
             </svg>
-            <span class="text-[11px] text-gray-700 font-bold">${batteryPercent.toFixed(0)}%</span>
+            <span class="text-[11px] text-gray-700 dark:text-gray-200 font-bold">${batteryPercent.toFixed(0)}%</span>
           </div>
         </div>
       </div>
       <div class="flex items-center justify-between gap-3 mb-4 mt-1">
-        <h4 class="text-[#18392B] font-bold text-lg leading-tight truncate">${node.name || node.id}</h4>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-bold tracking-widest uppercase whitespace-nowrap ${isOnline ? 'bg-green-100 text-[#10b981]' : 'bg-red-100 text-red-500'}">
+        <h4 class="text-[#18392B] dark:text-[#a7f3d0] font-bold text-lg leading-tight truncate">${node.name || node.id}</h4>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-bold tracking-widest uppercase whitespace-nowrap ${isOnline ? 'bg-green-100 dark:bg-emerald-950/20 text-[#10b981] dark:text-emerald-400' : 'bg-red-100 dark:bg-rose-950/20 text-red-500 dark:text-rose-400'}">
           <span class="w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-[#10b981]' : 'bg-red-500'}"></span>
           ${isOnline ? 'Online' : 'Offline'}
         </span>
       </div>
       <div class="grid grid-cols-3 gap-2 text-sm">
-        <div class="rounded-lg bg-gray-50 border-[2px] border-[#10b981] p-2 flex flex-col items-center justify-center text-center">
+        <div class="rounded-lg bg-gray-50 dark:bg-slate-950/40 border-[2px] border-[#10b981] dark:border-[#10b981]/20 p-2 flex flex-col items-center justify-center text-center">
           <div class="text-[#10b981] mb-1">${thermSvg}</div>
-          <div class="uppercase tracking-widest text-[#18392B] text-[8px] font-bold mb-1 whitespace-nowrap">Temp</div>
-          <div class="text-[#18392B] font-bold text-[0.95rem] leading-none">${temp.toFixed(1)}<span class="text-[0.55rem] text-gray-500 ml-0.5">°C</span></div>
+          <div class="uppercase tracking-widest text-[#18392B] dark:text-cyan-400 text-[8px] font-bold mb-1 whitespace-nowrap">Temp</div>
+          <div class="text-[#18392B] dark:text-[#a7f3d0] font-bold text-[0.95rem] leading-none">${temp.toFixed(1)}<span class="text-[0.55rem] text-gray-500 dark:text-gray-400 ml-0.5">°C</span></div>
         </div>
-        <div class="rounded-lg bg-gray-50 border-[2px] border-[#10b981] p-2 flex flex-col items-center justify-center text-center">
-          <div class="text-[#18392B] mb-1">${gaugeSvg}</div>
-          <div class="uppercase tracking-widest text-[#18392B] text-[8px] font-bold mb-1 whitespace-nowrap">Air Press</div>
-          <div class="text-[#18392B] font-bold text-[0.95rem] leading-none">${pressure.toFixed(1)}<span class="text-[0.55rem] text-gray-500 ml-0.5">kPa</span></div>
+        <div class="rounded-lg bg-gray-50 dark:bg-slate-950/40 border-[2px] border-[#10b981] dark:border-[#10b981]/20 p-2 flex flex-col items-center justify-center text-center">
+          <div class="text-[#18392B] dark:text-[#10b981] mb-1">${gaugeSvg}</div>
+          <div class="uppercase tracking-widest text-[#18392B] dark:text-cyan-400 text-[8px] font-bold mb-1 whitespace-nowrap">Air Press</div>
+          <div class="text-[#18392B] dark:text-[#a7f3d0] font-bold text-[0.95rem] leading-none">${pressure.toFixed(1)}<span class="text-[0.55rem] text-gray-500 dark:text-gray-400 ml-0.5">kPa</span></div>
         </div>
-        <div class="rounded-lg bg-gray-50 border-[2px] border-[#10b981] p-2 flex flex-col items-center justify-center text-center">
+        <div class="rounded-lg bg-gray-50 dark:bg-slate-950/40 border-[2px] border-[#10b981] dark:border-[#10b981]/20 p-2 flex flex-col items-center justify-center text-center">
           <div class="text-[#10b981] mb-1">${activeIconSvg}</div>
-          <div class="uppercase tracking-widest text-[#18392B] text-[8px] font-bold mb-1 whitespace-nowrap">AC State</div>
-          <div class="text-[#18392B] font-bold text-[0.6rem] leading-tight uppercase tracking-tighter">${acState}</div>
+          <div class="uppercase tracking-widest text-[#18392B] dark:text-cyan-400 text-[8px] font-bold mb-1 whitespace-nowrap">AC State</div>
+          <div class="text-[#18392B] dark:text-[#a7f3d0] font-bold text-[0.6rem] leading-tight uppercase tracking-tighter">${acState}</div>
         </div>
       </div>
     `;
@@ -686,10 +708,22 @@ function updateMessagesTable() {
   updateRoomBadges();
   
   const tbody = document.getElementById('messagesTableBody');
+  const dot = document.getElementById('unreadFilterDot');
 
   if (!selectedRoomId) {
     tbody.innerHTML = '<tr class="text-sm text-gray-500"><td colspan="7" class="px-4 py-8 text-center">Select a room to view notifications</td></tr>';
+    if (dot) dot.classList.add('hidden');
     return;
+  }
+
+  // Dynamically show/hide the Unread filter indicator dot
+  const roomUnreadCount = messages.filter(m => m.room === selectedRoomId && !m.read && m.triggered).length;
+  if (dot) {
+    if (roomUnreadCount > 0) {
+      dot.classList.remove('hidden');
+    } else {
+      dot.classList.add('hidden');
+    }
   }
 
   console.log('UpdateMessagesTable - all messages:', messages.length, messages);

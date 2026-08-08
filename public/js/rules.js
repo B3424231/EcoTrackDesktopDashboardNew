@@ -1258,19 +1258,19 @@ function displayRules() {
             ${rule.type === 'temperature' ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 7v4"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="18" height="12" rx="2" ry="2"/><line x1="23" y1="13" x2="23" y2="11"/></svg>'}
           </div>
           <div>
-            <div class="font-bold text-[#18392B] text-sm">${typeLabel}</div>
+            <div class="font-bold text-[#18392B] dark:text-cyan-400 text-sm">${typeLabel}</div>
             <div class="text-[11px] text-gray-400 font-medium">${rule.type === 'temperature' ? 'Threshold alert' : 'Battery warning'}</div>
           </div>
         </div>
       </td>
       <td class="px-5 py-5 align-top">
-        <div class="font-medium text-[#334155] text-sm">${buildingLabel}</div>
+        <div class="font-medium text-[#334155] dark:text-gray-200 text-sm">${buildingLabel}</div>
       </td>
       <td class="px-5 py-5 align-top">
-        <div class="font-medium text-[#334155] text-sm">${floorLabel}</div>
+        <div class="font-medium text-[#334155] dark:text-gray-200 text-sm">${floorLabel}</div>
       </td>
       <td class="px-5 py-5 align-top">
-        <div class="font-medium text-[#334155] text-sm">${roomLabel}</div>
+        <div class="font-medium text-[#334155] dark:text-gray-200 text-sm">${roomLabel}</div>
       </td>
       <td class="px-5 py-5 align-top">
         <div class="font-medium text-gray-400 text-[13px]">${nodeLabel}</div>
@@ -1279,7 +1279,7 @@ function displayRules() {
         ${conditionPill}
       </td>
       <td class="px-5 py-5 align-top">
-        <div class="font-bold text-[#18392B] text-base">${rule.value} ${rule.unit}</div>
+        <div class="font-bold text-[#18392B] dark:text-cyan-400 text-base">${rule.value} ${rule.unit}</div>
       </td>
       <td class="px-5 py-5 align-top">
         ${(function() {
@@ -1297,7 +1297,7 @@ function displayRules() {
         ${statusBadge}
       </td>
       <td class="px-5 py-5 align-top text-right relative">
-        <button class="actionDropdownBtn p-2 text-[#18392B] hover:text-[#10b981] hover:bg-gray-50 rounded-lg transition-colors" data-id="${rule.id}">
+        <button class="actionDropdownBtn p-2 text-[#18392B] dark:text-emerald-400 hover:text-[#10b981] hover:bg-gray-50 dark:hover:bg-slate-800 rounded-lg transition-colors" data-id="${rule.id}">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="1.5"></circle>
             <circle cx="12" cy="5" r="1.5"></circle>
@@ -1306,15 +1306,15 @@ function displayRules() {
         </button>
         
         <div id="actionMenu-${rule.id}" class="action-menu hidden absolute right-8 top-10 w-36 bg-white border border-gray-200 rounded-xl z-50 overflow-hidden text-left">
-          <button class="editRuleBtn w-full px-4 py-2 text-sm text-[#334155] hover:bg-gray-50 hover:text-[#18392B] font-medium text-left transition-colors flex items-center gap-2" data-id="${rule.id}">
+          <button class="editRuleBtn w-full px-4 py-2 text-sm text-[#334155] dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-[#18392B] dark:hover:text-[#10b981] font-medium text-left transition-colors flex items-center gap-2" data-id="${rule.id}">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
             Edit
           </button>
-          <button class="toggleRuleBtn w-full px-4 py-2 text-sm text-[#334155] hover:bg-gray-50 hover:text-[#18392B] font-medium text-left transition-colors flex items-center gap-2" data-id="${rule.id}">
+          <button class="toggleRuleBtn w-full px-4 py-2 text-sm text-[#334155] dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-[#18392B] dark:hover:text-[#10b981] font-medium text-left transition-colors flex items-center gap-2" data-id="${rule.id}">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
             ${rule.enabled ? 'Disable' : 'Enable'}
           </button>
-          <div class="h-px bg-gray-100 my-1"></div>
+          <div class="h-px bg-gray-100 dark:bg-slate-800 my-1"></div>
           <button class="deleteRuleBtn w-full px-4 py-2 text-sm text-red-500 hover:bg-red-50 hover:text-red-600 font-medium text-left transition-colors flex items-center gap-2" data-id="${rule.id}">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             Delete
@@ -1452,7 +1452,7 @@ function displayNotifications() {
     const dotColor = rule.type === 'temperature' ? 'bg-blue-500' : 'bg-red-500';
 
     item.innerHTML = `
-      <div class="bg-white border-2 border-[#10b981] rounded-2xl p-4 transition-all hover:shadow-lg hover:border-[#059669] mb-3 cursor-pointer">
+      <div class="bg-white dark:bg-slate-900 border-2 border-[#10b981] dark:border-[#10b981]/25 rounded-2xl p-4 transition-all hover:shadow-lg hover:border-[#059669] dark:hover:border-emerald-500 mb-3 cursor-pointer">
         <div class="flex gap-4">
           <!-- Icon -->
           <div class="w-10 h-10 rounded-[10px] bg-[#18392B] text-[#10b981] flex items-center justify-center shrink-0">
@@ -1462,7 +1462,7 @@ function displayNotifications() {
           <!-- Content -->
           <div class="flex-1 min-w-0">
              <div class="font-bold text-[#10b981] text-sm mb-1">${typeName}</div>
-             <div class="text-xs text-[#334155] font-medium leading-relaxed">${rule.message}</div>
+             <div class="text-xs text-[#334155] dark:text-gray-300 font-medium leading-relaxed">${rule.message}</div>
           </div>
         </div>
       </div>

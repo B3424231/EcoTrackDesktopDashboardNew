@@ -1,9 +1,35 @@
+// Early Theme Initialization (prevents flash of light theme)
+(function() {
+  const currentTheme = localStorage.getItem('ecoTrackTheme');
+  if (currentTheme === 'dark') {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+})();
+
+// Listen for storage changes to sync tabs in real time
+window.addEventListener('storage', (e) => {
+  if (e.key === 'ecoTrackTheme') {
+    if (e.newValue === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    window.dispatchEvent(new CustomEvent('theme:changed', { detail: e.newValue }));
+  }
+});
+
 // ===== SIDEBAR LOADER =====
 // This script loads and injects the sidebar from sidebar-template.html into any page
 // Include this script in the <head> or before closing </body> tag
-
+ 
 // Create a sleek loading overlay to prevent layout shifts and flash
 if (!document.getElementById('eco-loader')) {
+  const currentTheme = localStorage.getItem('ecoTrackTheme');
+  const isDark = currentTheme === 'dark';
+  const bg = isDark ? '#070b19' : '#ffffff';
+
   const loader = document.createElement('div');
   loader.id = 'eco-loader';
   loader.innerHTML = `
@@ -18,7 +44,7 @@ if (!document.getElementById('eco-loader')) {
     #eco-loader {
       position: fixed;
       inset: 0;
-      background: #ffffff;
+      background: ${bg};
       z-index: 999999;
       display: flex;
       align-items: center;
@@ -123,6 +149,12 @@ async function loadSidebar() {
         if (typeof updateGlobalNotificationBadge !== 'undefined') {
           updateGlobalNotificationBadge();
         }
+        // Retry badge after data layer is fully ready
+        setTimeout(() => {
+          if (typeof updateGlobalNotificationBadge !== 'undefined') {
+            updateGlobalNotificationBadge();
+          }
+        }, 500);
         
         // Hide loader smoothly
         const loader = document.getElementById('eco-loader');
